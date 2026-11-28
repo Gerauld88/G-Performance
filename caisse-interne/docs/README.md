@@ -10,5 +10,6 @@
 | [06 — Modèle de données logique](06-modele-donnees-logique.md) | 41 tables : colonnes, types, clés, contraintes, intégrité, cardinalités, diagrammes entité-association | 0.1 | Conception détaillée — **référence pour le développement** |
 | [07 — Cycles de vie](07-cycles-de-vie.md) | Transitions, acteurs, gardes et effets pour chaque objet | 0.1 | Conception détaillée — à valider |
 | [08 — Journal et comptabilisation](08-journal-et-comptabilisation.md) | Moteur M08, algorithme, barrières contre la double comptabilisation, contrôles d'intégrité | 0.1 | Conception détaillée — à valider |
+| [09 — Architecture UX/UI](09-architecture-ux-ui.md) | Navigation, gabarits, formulaires, tableaux, confirmations, états, identité visuelle, design system, 26 écrans, organisation Figma | 0.1 | Conception des interfaces — à valider |
 
-Aucun développement et aucune base de données à ce stade.
+Aucun développement, aucune base de données et aucune maquette à ce stade.
