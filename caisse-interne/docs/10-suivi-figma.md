@@ -16,18 +16,19 @@
 | Variables — Espacements, Rayons | 10 espacements (4 → 64) ; 5 rayons (0, 4, 6, 8, 999) |
 | Styles de texte | 13 styles (Inter ; JetBrains Mono pour les empreintes) |
 | Styles d'effet | Élévation 1 (menus), Élévation 2 (modales) |
-| Marque | **Symbole produit PROVISOIRE** (coffre + pièce, vert et orange Bethel) et **logo produit PROVISOIRE** (symbole + « Caisse interne — Nom provisoire ») |
+| Marque | **Symbole produit PROVISOIRE** (coffre + pièce, vert et orange Bethel) et **logo produit** (symbole + nom). ⚠️ Le nom affiché dans Figma est encore « Caisse interne » : à remplacer par **CashFlow** dès la levée de la limite d'appels |
 | Icônes | 50 composants `Icône/…` (Lucide, licence ISC, trait 1,75, 20 px) |
 | Composants | `Bouton` (4 styles × 4 états, propriété Libellé) · `Bouton financier` (Repos, Désactivé, Chargement) · `Badge statut` (7 familles, propriété Libellé) · `Tag sens` (Entrée, Sortie) — tous liés aux variables |
 | Archives | Logo Mission Jésus Sauve, écarté à la demande du client |
 
 ## 2. Reste à faire (dans l'ordre)
 
-1. Vérification visuelle des composants créés (capture non réalisée à cause de la limite).
-2. Composants : Champ, Champ montant (avec montant en lettres), Sélecteurs, Zone justificatif, Case à cocher, Choix par cartes, Carte KPI, Élément de menu, Alerte en ligne, Bandeau, Toast, Modales M1–M5, Ligne de tableau, Panneau d'éligibilité, Jauge d'encours, Grille de billetage, Ligne de vie, Circuit d'approbation.
-3. Gabarits : Coquille (menu + en-tête), Page liste, Page détail, Page formulaire, Assistant, Visionneuse.
-4. Premières maquettes : SCR-01 Connexion, SCR-02 Tableau de bord (caissier), SCR-07 Remise des fonds + modale de confirmation financière.
-5. Suite des écrans selon `09` § 15–16, puis prototypes F-01 à F-08.
+1. Remplacer « Caisse interne » par **CashFlow** dans le logo produit (composant `Marque/Logo produit`) ; renommer le fichier Figma.
+2. Vérification visuelle des composants créés (capture non réalisée à cause de la limite).
+3. Composants : Champ, Champ montant (avec montant en lettres), Sélecteurs, Zone justificatif, Case à cocher, Choix par cartes, Carte KPI, Élément de menu, Alerte en ligne, Bandeau, Toast, Modales M1–M5, Ligne de tableau, Panneau d'éligibilité, Jauge d'encours, Grille de billetage, Ligne de vie, Circuit d'approbation.
+4. Gabarits : Coquille (menu + en-tête), Page liste, Page détail, Page formulaire, Assistant, Visionneuse.
+5. Premières maquettes : SCR-01 Connexion, SCR-02 Tableau de bord (caissier), SCR-07 Remise des fonds + modale de confirmation financière.
+6. Suite des écrans selon `09` § 15–16, puis prototypes F-01 à F-08.
 
 ## 3. Contraintes de l'offre Figma Starter
 
@@ -41,6 +42,6 @@
 
 | Élément | État | Attendu du client |
 |---|---|---|
-| Nom du produit | « Caisse interne — Nom provisoire » | Nom définitif |
+| Nom du produit | ✅ **CashFlow** (sous-titre « Gestion de caisse interne ») — à reporter dans Figma | — |
 | Logo du produit | Symbole provisoire (coffre + pièce) | Logo définitif (SVG de préférence) |
 | Valeurs des plafonds et délais | Exemples (doc 04 § 5) | Valeurs réelles |

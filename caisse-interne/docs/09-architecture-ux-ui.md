@@ -54,7 +54,7 @@
 | ⚠️ UX-05 | « **Approvisionnement** » se fait en deux temps (AJ-06) : confirmation par un approbateur, puis réception par le caissier | L'écran prévoit ces deux étapes de façon explicite |
 | ⚠️ UX-06 | « **Paramètres** » ne doit contenir **aucun réglage** du solde négatif (D-11) | La règle est affichée comme **règle fixe, non modifiable** |
 | ⚠️ UX-07 | Les questions **Q-42** (aucune écriture après la clôture du jour) et **Q-43** (annulation d'une restitution sur une avance régularisée) sont encore ouvertes | Les écrans appliquent les propositions par défaut ; ils changeront si les réponses diffèrent |
-| ⚠️ UX-08 | **Nom et logo du produit** non définis | Nom provisoire « Caisse interne » et **symbole provisoire** (coffre + pièce, couleurs Bethel) créés dans Figma, clairement marqués PROVISOIRE ; à remplacer |
+| ✅ UX-08 | **Nom du produit : CashFlow** (décision du client) ; logo non encore fourni | Sous-titre « Gestion de caisse interne » ; **symbole provisoire** (coffre + pièce, couleurs Bethel) marqué PROVISOIRE dans Figma, à remplacer par le logo définitif |
 | ⚠️ UX-09 | **ADM** ne voit pas le détail des opérations (V-04-06) | Le menu de l'ADM ne contient que l'administration ; son tableau de bord est un tableau d'administration |
 
 ---
@@ -736,7 +736,7 @@ Format : **Finalité** · **Profils** · **Structure** · **Composants** · **In
 |---|---|
 | Finalité | Authentifier l'utilisateur de façon forte (MFA) |
 | Profils | Tous |
-| Structure | Page centrée sur fond `bg-page` : carte de 400 px avec logo de l'entreprise, titre « Caisse interne », formulaire ; pied : version, mention de confidentialité. **Étape 2** : code MFA |
+| Structure | Page centrée sur fond `bg-page` : carte de 400 px avec logo de l'entreprise, titre « CashFlow » et sous-titre « Gestion de caisse interne », formulaire ; pied : version, mention de confidentialité. **Étape 2** : code MFA |
 | Composants | `Champ` (identifiant), `Champ` mot de passe (afficher / masquer), `Bouton` principal, `Bouton` secondaire « Se connecter avec le compte de l'entreprise » (SSO, si configuré), `AlerteEnLigne`, champ code à 6 chiffres |
 | Informations | Aucune donnée de l'entreprise avant l'authentification, hormis le logo et le nom |
 | Actions | Se connecter · SSO · « Mot de passe oublié ? » → texte : « Contactez votre administrateur » (🟡 pas de réinitialisation automatique au départ) |
@@ -1121,6 +1121,6 @@ Nécessaires pour couvrir les modules existants (UX-04). Ils réutilisent les ga
 | V-UX-07 | Expiration de session après 15 min d'inactivité | Oui |
 | V-UX-08 | Mot de passe oublié : réinitialisation par l'administrateur uniquement | Oui au départ |
 | V-UX-09 | Tablette : consultation et approbation ; mobile hors périmètre | Oui |
-| V-UX-10 | Nom du produit et logo (UX-08) | À fournir |
+| V-UX-10 | Nom du produit et logo (UX-08) | ✅ Nom : **CashFlow** ; logo : à fournir |
 | V-UX-11 | Reçu de restitution au format A5 | À confirmer |
 | V-UX-12 | Vérification en temps réel (plafond, éligibilité, doublons) pendant la saisie | Oui |

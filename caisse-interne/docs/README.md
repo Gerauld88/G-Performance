@@ -1,4 +1,4 @@
-# Gestion de Caisse Interne — Documentation de conception
+# CashFlow — Gestion de caisse interne — Documentation de conception
 
 | Document | Contenu | Version | Statut |
 |---|---|---|---|
