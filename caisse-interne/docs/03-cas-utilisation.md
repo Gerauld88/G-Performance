@@ -8,6 +8,8 @@
 
 Profils : **CAI** Caissier · **DEM** Demandeur · **N1** Responsable de service · **N2** Responsable financier · **N3** Direction · **CTL** Contrôleur · **CPT** Comptable · **ADM** Administrateur (voir doc 04).
 
+> **Note** : les transitions d'état détaillées sont dans le **document 07** et le mécanisme de comptabilisation dans le **document 08** ; ils priment en cas d'écart (notamment AJ-01 : états de l'avance, AJ-06 : approvisionnement).
+
 ---
 
 ## 1. Catalogue des cas d'utilisation

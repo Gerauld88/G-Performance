@@ -7,6 +7,8 @@
 | Statut | **Proposition à valider** |
 | Nature | Modèle **conceptuel** : entités, attributs essentiels, relations, contraintes. Ce n'est **ni** un schéma de base de données **ni** du code. |
 
+> **Note** : ce modèle conceptuel est détaillé et précisé par le **document 06 (modèle logique)**, qui fait référence pour le développement. Les ajustements AJ-01 à AJ-12 du doc 06 § 2 priment sur ce document.
+
 ---
 
 ## 1. Principes de modélisation
