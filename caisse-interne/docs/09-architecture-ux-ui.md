@@ -2,7 +2,7 @@
 
 | Élément | Valeur |
 |---|---|
-| Version | 0.1 — Phase de conception des interfaces |
+| Version | **0.2** — Identité visuelle Bethel Performances (couleurs du logo) ; démarrage Figma |
 | Références obligatoires | `01-architecture-initiale.md` v0.4 · `02` · `03` · `04` v0.2 · `05` · `06` · `07-cycles-de-vie.md` · `08` |
 | Statut | **Proposition à valider** |
 | Usage | Référence pour la réalisation des maquettes Figma et du développement front-end. **Ce document ne contient ni code ni maquette.** |
@@ -54,7 +54,7 @@
 | ⚠️ UX-05 | « **Approvisionnement** » se fait en deux temps (AJ-06) : confirmation par un approbateur, puis réception par le caissier | L'écran prévoit ces deux étapes de façon explicite |
 | ⚠️ UX-06 | « **Paramètres** » ne doit contenir **aucun réglage** du solde négatif (D-11) | La règle est affichée comme **règle fixe, non modifiable** |
 | ⚠️ UX-07 | Les questions **Q-42** (aucune écriture après la clôture du jour) et **Q-43** (annulation d'une restitution sur une avance régularisée) sont encore ouvertes | Les écrans appliquent les propositions par défaut ; ils changeront si les réponses diffèrent |
-| ⚠️ UX-08 | **Nom du produit** non défini | Libellé provisoire « Caisse interne » ; logo de l'entreprise (table `entreprise`) dans le menu |
+| ⚠️ UX-08 | **Nom et logo du produit** non définis | Nom provisoire « Caisse interne » et **symbole provisoire** (coffre + pièce, couleurs Bethel) créés dans Figma, clairement marqués PROVISOIRE ; à remplacer |
 | ⚠️ UX-09 | **ADM** ne voit pas le détail des opérations (V-04-06) | Le menu de l'ADM ne contient que l'administration ; son tableau de bord est un tableau d'administration |
 
 ---
@@ -153,7 +153,7 @@
 
 | Élément | Règle |
 |---|---|
-| Entrée active | Fond `primary-50`, barre verticale 3 px `primary-600`, texte `primary-700` en semi-gras |
+| Entrée active | Fond `vert-marque/50`, barre verticale 3 px `vert-marque/600`, texte `vert-marque/700` en semi-gras |
 | Compteurs | Pastille numérique à droite (ex. « À approuver 4 », « Écarts 1 ») ; rouge seulement pour un blocage (intégrité, écart en attente depuis plus que le délai paramétré) |
 | Menu replié (72 px) | Icônes seules, info-bulle au survol ; état mémorisé par utilisateur |
 | Pied du menu | Logo de l'entreprise, nom de la caisse, version du logiciel |
@@ -535,22 +535,29 @@ Le QR code ouvre l'écran SCR-C08 (utilisateur connecté) : n°, type, statut **
 
 ### 12.1 Positionnement
 
-« **Rigueur sereine** » : un outil de confiance pour manipuler de l'argent. Fond clair, beaucoup de blanc, une couleur principale profonde et calme, des couleurs fonctionnelles réservées au sens (succès, avertissement, danger), des chiffres très lisibles.
+« **Rigueur sereine** » aux couleurs de **Bethel Performances** (décision du client, v0.2) : fond clair, beaucoup de blanc, le **vert Bethel** comme couleur principale, l'**orange Bethel** comme accent, des couleurs fonctionnelles réservées au sens, des chiffres très lisibles.
 
 ### 12.2 Couleurs
 
-| Rôle | Choix | Justification |
-|---|---|---|
-| **Principale** | Bleu pétrole profond (`primary-600` #1F5582) | Sérieux, finance, contraste élevé sur blanc (≈ 7,6:1) |
-| **Neutres** | Gris ardoise légèrement bleutés | Cohérence avec la couleur principale, lisibilité des tableaux |
-| **Fond de page** | `neutral-25` #F6F8FA | Distingue les cartes blanches sans contraste agressif |
-| **Succès / entrées** | Vert sobre #1E7F4F | |
-| **Avertissement** | Ambre #9A6200 (texte) | Échéances, provisoire, écarts |
-| **Danger** | Rouge brique #B42318 | Refus, blocages, litiges — **jamais** pour une simple sortie |
-| **Information** | Bleu #1D5FA8 | En attente |
-| **Engagement** | Violet ardoise #5B4BB7 | Approuvé non exécuté : distingue clairement « décidé » de « payé » |
+Source : logo officiel `bethel-powerbi-pub/public/logo-bethel-performances-recadre.png` (vert de la flèche #2A7B22, orange des barres #CC6600 ; mêmes valeurs que `bethel-powerbi-pub/src/theme.ts`).
 
-Pas de dégradés, pas d'ombres portées marquées, pas d'illustrations décoratives. Les graphiques utilisent la couleur principale et les neutres ; les couleurs fonctionnelles seulement pour un sens explicite.
+| Rôle | Choix | Contraste / usage |
+|---|---|---|
+| **Principale** | **Vert Bethel** #2A7B22 (`vert-marque/600`) | Boutons principaux, navigation active ; texte blanc sur vert = 5,3:1 ✔ |
+| Principale foncée | #22661C (`vert-marque/700`) | Survol, texte de marque, liens (7,0:1 sur blanc) |
+| **Accent** | **Orange Bethel** #CC6600 (`orange-marque/600`) | Logo, éléments graphiques, mises en avant ponctuelles — **jamais pour du texte courant** (3,8:1) |
+| Accent texte | #A85400 (`orange-marque/700`) | Texte d'accent (5,3:1) |
+| **Neutres** | Gris légèrement chauds (#1E1A22 → #F7F6F8) | Textes, bordures, fonds |
+| Fond de page | #F7F6F8 | Distingue les cartes blanches |
+| Succès / entrées | Vert bleuté #1A7347 (distinct du vert de marque) | Toujours icône + libellé |
+| Avertissement | Ambre #8A5700 sur #FFF6E0 (distinct de l'orange de marque) | Échéances, provisoire, écarts |
+| Danger | Rouge #B42318 | Refus, blocages, litiges — jamais pour une simple sortie |
+| Information | Bleu #1D5FA8 | En attente |
+| Engagement | Indigo #4F46B5 | Approuvé non exécuté |
+
+> ⚠️ **Arbitrage UX-10** : le vert et l'orange de la marque sont proches des couleurs fonctionnelles « succès » et « avertissement ». Mesures prises : teintes fonctionnelles distinctes (vert bleuté, ambre), **icône + libellé** obligatoires sur tous les statuts, orange réservé à l'accent graphique.
+
+Pas de dégradés, pas d'ombres marquées, pas d'illustrations décoratives.
 
 ### 12.3 Typographie
 
@@ -580,24 +587,20 @@ Pas de dégradés, pas d'ombres portées marquées, pas d'illustrations décorat
 
 ### 13.1 Couleurs primitives
 
-| Token | Valeur | | Token | Valeur |
-|---|---|---|---|---|
-| `primary-50` | #EEF4F8 | | `neutral-0` | #FFFFFF |
-| `primary-100` | #D5E3EE | | `neutral-25` | #F6F8FA |
-| `primary-200` | #ABC7DD | | `neutral-50` | #F1F4F7 |
-| `primary-500` | #2F6A9A | | `neutral-100` | #E4E9EE |
-| `primary-600` | #1F5582 | | `neutral-200` | #CFD7DF |
-| `primary-700` | #18466C | | `neutral-300` | #B3BFCB |
-| `primary-900` | #0E2A42 | | `neutral-500` | #5F6C7B |
-| `success-50` | #E7F5EE | | `neutral-700` | #3A4654 |
-| `success-700` | #1E7F4F | | `neutral-900` | #17202A |
-| `warning-50` | #FFF6E0 | | `info-50` | #E8F1FB |
-| `warning-300` | #F2C063 | | `info-700` | #1D5FA8 |
-| `warning-800` | #8A5700 | | `engage-50` | #EFEDFB |
-| `danger-50` | #FDECEA | | `engage-700` | #5B4BB7 |
-| `danger-700` | #B42318 | | | |
+Créées dans Figma (collection **Primitives**, masquées des sélecteurs).
 
-> Valeurs à vérifier dans Figma avec un contrôleur de contraste : texte ≥ 4,5:1, éléments d'interface ≥ 3:1 (WCAG AA).
+| Famille | Valeurs |
+|---|---|
+| `vert-marque` | 50 #EEF6EC · 100 #D5EAD1 · 200 #A9D3A2 · 300 #74B66A · 500 #3A9A30 · **600 #2A7B22** · 700 #22661C · 800 #1B5216 · 900 #123A0F |
+| `orange-marque` | 50 #FFF3E8 · 100 #FDDFC2 · 300 #F2A65E · 500 #E8862A · **600 #CC6600** · 700 #A85400 |
+| `neutre` | 0 #FFFFFF · 25 #F7F6F8 · 50 #F1EFF2 · 100 #E6E3E8 · 200 #D2CED6 · 300 #B6B0BC · 500 #6B6472 · 700 #433D49 · 900 #1E1A22 |
+| `succes` | 50 #E7F5EE · 700 #1A7347 |
+| `ambre` | 50 #FFF6E0 · 300 #F2C063 · 800 #8A5700 |
+| `rouge` | 50 #FDECEA · 700 #B42318 |
+| `bleu` | 50 #E8F1FB · 700 #1D5FA8 |
+| `indigo` | 50 #EEEDFB · 700 #4F46B5 |
+
+> Contrastes vérifiés (WCAG AA) : tous les couples texte/fond des badges ≥ 4,5:1.
 
 ### 13.2 Couleurs sémantiques
 
@@ -611,9 +614,9 @@ Pas de dégradés, pas d'ombres portées marquées, pas d'illustrations décorat
 | `text-primary` | neutral-900 | Texte courant |
 | `text-secondary` | neutral-500 | Libellés, aides |
 | `text-disabled` | neutral-300 | |
-| `action-primary` / `-hover` / `-pressed` | primary-600 / 700 / 900 | Bouton principal |
-| `focus-ring` | primary-500, 2 px + 2 px de décalage | Focus clavier |
-| `amount-in` | success-700 | Entrées |
+| `action/principale` / `-survol` / `-presse` | vert-marque 600 / 700 / 800 | Bouton principal |
+| `bordure/focus` | vert-marque 500, 2 px + 2 px de décalage | Focus clavier |
+| `montant/entree` | succes 700 | Entrées |
 | `amount-out` | neutral-900 | Sorties |
 | `status-*` | familles du § 10.1 | Badges |
 
@@ -1110,7 +1113,7 @@ Nécessaires pour couvrir les modules existants (UX-04). Ils réutilisent les ga
 
 | # | Point | Proposition |
 |---|---|---|
-| V-UX-02 | Couleur principale bleu pétrole et violet « engagement » | Oui |
+| V-UX-02 | Couleurs Bethel : vert principal, orange accent ; indigo « engagement » | ✅ Validé (couleurs du logo Bethel) — arbitrage UX-10 à confirmer |
 | V-UX-03 | Typographie Inter + JetBrains Mono ; icônes Lucide | Oui |
 | V-UX-04 | Impression de l'original de l'autorisation **obligatoire** avant la remise | Oui (bloquant) |
 | V-UX-05 | Confirmation financière avec case à cocher + bouton portant le montant | Oui |
