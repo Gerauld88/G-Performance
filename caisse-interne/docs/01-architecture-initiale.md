@@ -2,83 +2,83 @@
 
 | Élément | Valeur |
 |---|---|
-| Version | **0.2** — Intégration des orientations métier (retour de validation n° 1) |
+| Version | **0.3** — Intégration des décisions métier (retour de validation n° 2) |
 | Date | 28/11/2026 |
-| Statut | Structure générale **validée** · Orientations métier **intégrées** · Questions résiduelles **en attente** |
-| Périmètre | Analyse, architecture fonctionnelle et technique, risques, règles de gestion, découpage en modules |
+| Statut | Architecture v0.2 **validée** · Décisions v0.3 **intégrées** · Contrôle de cohérence M05/M06/M08/M10/M17 **réalisé** · Questions résiduelles **en attente** |
+| Périmètre | Analyse, architecture fonctionnelle et technique, risques, règles de gestion, modules, cohérence |
 | Hors périmètre de cette étape | Développement, code, création de la base de données, maquettes d'interfaces |
 
-### Légende utilisée dans ce document
+### Légende
 
 | Marqueur | Signification |
 |---|---|
 | ✅ **Confirmé** | Exprimé dans le cahier des charges ou validé lors d'un retour |
-| 🟡 **Proposé** | Recommandation de l'architecte, cohérente avec le besoin, **à valider** |
-| ❓ **À clarifier** | Décision métier qui vous appartient ; aucune option n'a été retenue définitivement |
-| ⚠️ **Décision signalée** | Hypothèse prise pour avancer, réversible, **à confirmer explicitement** |
+| 🟡 **Proposé** | Recommandation de l'architecte, **à valider** |
+| ❓ **À clarifier** | Décision métier qui vous appartient |
+| ⚠️ **Décision signalée** | Hypothèse prise pour garantir la cohérence, réversible, **à confirmer** |
 
 ---
 
 ## Sommaire
 
-0. [Historique des versions et décisions intégrées](#0-historique-des-versions-et-décisions-intégrées)
+0. [Historique et décisions intégrées](#0-historique-et-décisions-intégrées)
 1. [Analyse et finalité du projet](#1-analyse-et-finalité-du-projet)
 2. [Acteurs et responsabilités](#2-acteurs-et-responsabilités)
 3. [Architecture fonctionnelle](#3-architecture-fonctionnelle)
 4. [Architecture technique](#4-architecture-technique)
 5. [Risques fonctionnels et financiers](#5-risques-fonctionnels-et-financiers)
-6. [Règles de gestion indispensables](#6-règles-de-gestion-indispensables)
+6. [Règles de gestion](#6-règles-de-gestion)
 7. [Modules et sous-modules](#7-modules-et-sous-modules)
 8. [Dépendances entre modules](#8-dépendances-entre-modules)
-9. [Synthèse : confirmé / à valider](#9-synthèse--confirmé--à-valider)
-10. [Questions ouvertes](#10-questions-ouvertes)
-11. [Prochaine étape proposée](#11-prochaine-étape-proposée)
+9. [Vérification de cohérence M05 · M06 · M08 · M10 · M17](#9-vérification-de-cohérence-m05--m06--m08--m10--m17)
+10. [Tableau récapitulatif des décisions](#10-tableau-récapitulatif-des-décisions)
+11. [Questions encore ouvertes](#11-questions-encore-ouvertes)
+12. [Prochaine étape proposée](#12-prochaine-étape-proposée)
 
 ---
 
-## 0. Historique des versions et décisions intégrées
+## 0. Historique et décisions intégrées
 
-### 0.1 Historique
+### 0.1 Historique des versions
 
-| Version | Date | Objet |
-|---|---|---|
-| 0.1 | 28/11/2026 | Proposition initiale |
-| 0.2 | 28/11/2026 | Validation de la structure générale ; intégration de six orientations métier |
-
-### 0.2 Principes fondamentaux confirmés (v0.2)
-
-| Principe | Statut |
+| Version | Objet |
 |---|---|
-| Journal de caisse inaltérable (ajout seul) | ✅ |
-| Comptabilisation unique : une opération ⇒ au plus une écriture de comptabilisation | ✅ |
-| Annulation par écriture inverse, jamais par suppression | ✅ |
-| Structure générale du document et découpage en modules | ✅ |
+| 0.1 | Proposition initiale |
+| 0.2 | Validation de la structure ; orientations D-01 à D-06 (approbation ≠ comptabilisation, deux types de remboursement, deux catégories d'autorisation, solde négatif, écarts, traçabilité) ; création du module M17 |
+| **0.3** | Validation de la v0.2 et de la **règle d'or** ; décisions D-07 à D-17 ; contrôle de cohérence inter-modules ; nouveaux concepts : **remise partielle**, **litige**, **dérogation**, **clôture provisoire / définitive**, **investigation d'écart**, **écart reporté** |
 
-### 0.3 Décisions métier intégrées (v0.2)
+### 0.2 Décisions intégrées en v0.3
 
-| # | Orientation | Traduction dans l'architecture | Sections modifiées |
-|---|---|---|---|
-| **D-01** | L'approbation est distincte de la comptabilisation ; seule la **remise ou la réception effective** des fonds modifie le solde | Cycle de vie confirmé ; l'état *Approuvée* n'a aucun effet sur le solde ; nouvel indicateur « engagements » (approuvé non remis) | 3.2, RG-02, RG-08, M07, M13 |
-| **D-02** | Deux notions de remboursement : **restitution en caisse** (entrée) et **remboursement d'un salarié ou d'un tiers** par la caisse (sortie) | Deux types d'opération distincts : *Restitution en caisse* (+) et *Remboursement de frais* (−) | 3.3, 3.4, RG-16, M06 |
-| **D-03** | Deux catégories d'autorisation de sortie : **sortie définitive** et **avance à régulariser** ; une seule comptabilisation de la sortie effective dans les deux cas | Nouveau cycle de régularisation des avances, sans nouvelle écriture pour les justificatifs ; seul le reliquat restitué (entrée) ou un éventuel complément versé (sortie) génèrent des écritures, liées à l'avance | 3.5, RG-60 à RG-69, nouveau module M17 |
-| **D-04** | Solde négatif **interdit par défaut** | Contrôle bloquant au moment de la comptabilisation de toute écriture sortante, **y compris les annulations d'entrées** | 4.4, RG-06, RG-09, M08 |
-| **D-05** | Distinction **solde théorique / solde physique** ; un écart est enregistré, expliqué et validé **avant** toute régularisation comptable | L'écart devient un objet à part entière avec son propre cycle ; aucune écriture tant qu'il n'est pas validé | 3.6, RG-40 à RG-48, M10 |
-| **D-06** | Historique conservé des opérations, validations, comptabilisations, annulations et régularisations | Chaque changement d'état est un événement daté, attribué et commenté ; historique chronologique consultable par opération | 3.7, RG-50 à RG-56, M14 |
-
-### 0.4 Conséquences de ces décisions sur les modules
-
-| Module | Conséquence | Nature |
+| # | Décision | Traduction dans l'architecture |
 |---|---|---|
-| M05 Autorisations de sortie | Ajout de la **catégorie** (définitive / avance), choisie à la création et non modifiable après remise | Modifié |
-| M06 | Renommé **Restitutions & remboursements de frais** ; scindé en deux sous-modules de sens opposés | Modifié |
-| **M17** | **Nouveau module : Avances & régularisations** (suivi des avances ouvertes, dépôt des justificatifs, reliquat, complément, relances, ancienneté) | **Créé** |
-| M08 Journal & solde | Catalogue des types d'écritures étendu ; contrôle « solde non négatif » appliqué à toutes les écritures sortantes | Modifié |
-| M07 Circuit de validation | Nouveaux circuits : régularisation d'avance, écart de caisse, remboursement de frais | Modifié |
-| M10 Clôture & rapprochement | Sous-module **Écarts de caisse** avec cycle propre (constaté → expliqué → validé → régularisé) | Modifié |
-| M12 Rapports | Nouveaux états : avances ouvertes et ancienneté, régularisations, écarts, restitutions, remboursements de frais ; distinction **flux de caisse** / **dépenses par nature** | Modifié |
-| M13 Tableau de bord | Nouveaux indicateurs : solde théorique, engagements, solde disponible après engagements, avances en cours, écarts en attente | Modifié |
-| M14 Piste d'audit | Historique chronologique par opération (vue « ligne de vie ») | Modifié |
-| Ordre des lots | Avances (M17) intégrées au lot 3 ; écarts intégrés au lot 4 | Modifié |
+| **D-07** | **Règle d'or confirmée** : le journal ne contient que les mouvements réels d'espèces | Principe structurant n° 1 (§ 1.4) ; contrôle de cohérence (§ 9) |
+| **D-08** | Une avance non régularisée **reste ouverte**, peut passer **en litige**, ne devient **jamais automatiquement** une dépense ; la retenue sur salaire est **externe** au logiciel | États *Échue* et *En litige* (M17) ; aucune conversion automatique ; § 3.6 |
+| **D-09** | **Clôture provisoire avec réserve** autorisée ; **clôture définitive bloquée** tant que l'écart n'est pas traité | Deux niveaux de clôture (M10) ; notion d'**écart reporté** ; § 3.8 |
+| **D-10** | Délai de régularisation **paramétrable**, **alertes**, **relances**, **plafond d'encours par bénéficiaire** ; nouvelle avance **bloquée** si une précédente est échue, **sauf dérogation approuvée et tracée** | Contrôles d'éligibilité (M17) ; objet **Dérogation** (M07) ; § 3.6.4, § 3.9 |
+| **D-11** | **Interdiction absolue** de rendre le solde négatif | Aucun paramètre, aucune dérogation possible (M08) |
+| **D-12** | Plafonds d'approbation **configurables par profil et responsabilité** | Matrice profil × type d'opération × montant (M02/M07) |
+| **D-13** | **Clôture quotidienne** + **clôtures périodiques** | Deux types de clôture (M10) ; § 3.8 |
+| **D-14** | **Avances sur salaire exclues** du périmètre initial | Hors périmètre (§ 1.5) |
+| **D-15** | Un écart négatif **n'est pas automatiquement une dette du caissier** ; procédure **constat → explication → investigation → décision hiérarchique** | Cycle de l'écart enrichi (M10) ; § 3.7 |
+| **D-16** | **Remise partielle** : seul le montant **réellement remis** est comptabilisé ; le non-remis reste non comptabilisé | Champ « montant remis » ≤ montant approuvé (M05/M06/M08) ; § 3.3 |
+| **D-17** | Une avance ne peut être **annulée** tant que ses régularisations associées ne sont pas soldées ou annulées | Règle de blocage (M09/M17) ; § 3.6.6 — interprétation à confirmer (Q-35) |
+| — | Devise : **FCFA** (exemple fourni) | ⚠️ Montants en **unités entières**, sans décimales (Q-13) |
+
+### 0.3 Conséquences sur les modules (v0.3)
+
+| Module | Conséquence |
+|---|---|
+| M02 Paramétrage | Matrice des plafonds par profil ; délais de régularisation ; plafonds d'encours ; valeurs faciales du billetage FCFA ; **suppression** de tout paramètre relatif au solde négatif |
+| M05 Autorisations | Montant remis distinct du montant approuvé ; contrôles d'éligibilité des avances (délégués à M17) |
+| M06 Restitutions & remb. de frais | Remise partielle pour M06b ; reliquat calculé sur le **montant remis** |
+| M07 Validation | Nouvel objet **Dérogation** (demande, approbateur habilité, motif, portée unique, trace) |
+| M08 Journal | Montant de l'écriture = montant remis/reçu ; distinction **date de l'événement** / **date de comptabilisation** ; interdiction absolue du solde négatif |
+| M09 Annulations | Contrôle préalable des régularisations rattachées à une avance |
+| M10 Clôture | Clôtures quotidienne et périodique ; niveaux provisoire/définitif ; investigation et décision hiérarchique des écarts ; écarts reportés |
+| M12 Rapports | États des litiges, des dérogations, des remises partielles, des clôtures provisoires, des investigations |
+| M13 Tableau de bord | Avances échues / en litige ; encours par bénéficiaire ; clôtures provisoires en attente |
+| M15 Notifications | Alertes avant échéance, relances après échéance, escalade |
+| M17 Avances | États *Échue* et *En litige* ; encours et plafond ; blocage et dérogation ; régularisation externe (Q-33) |
 
 ---
 
@@ -86,40 +86,48 @@
 
 ### 1.1 Reformulation
 
-Le logiciel est un **registre de trésorerie physique interne** : il tient la comptabilité d'**une seule caisse d'espèces** appartenant à l'entreprise (« petite caisse » ou « caisse de fonctionnement »).
+Le logiciel est un **registre de trésorerie physique interne** : il tient la comptabilité d'**une seule caisse d'espèces** de l'entreprise. Il ne vend rien, n'encaisse aucun client et ne facture pas. Il répond à tout moment, de façon prouvable, à cinq questions :
 
-Il ne vend rien, n'encaisse aucun client et ne facture pas. Il répond à tout moment, de façon **prouvable**, à cinq questions :
-
-1. **Combien** y a-t-il en caisse en théorie (solde théorique), et est-ce conforme au comptage (solde physique) ?
-2. **Qui** a fait entrer ou sortir de l'argent, **quand**, **pour quoi**, et **qui l'a autorisé** ?
-3. **Sur quelle pièce** repose chaque mouvement (justificatif externe ou autorisation interne générée par le logiciel) ?
-4. **Quel argent est sorti sans être encore justifié** (avances en cours) et par qui doit-il être régularisé ?
-5. **Qu'est-ce qui a été corrigé, annulé ou régularisé**, par qui, et pourquoi ?
+1. **Combien** y a-t-il en caisse en théorie (solde théorique) et au comptage (solde physique) ?
+2. **Qui** a fait entrer ou sortir de l'argent, **quand**, **pour quoi**, **qui l'a autorisé** ?
+3. **Sur quelle pièce** repose chaque mouvement ?
+4. **Quel argent est sorti sans être encore justifié** (avances en cours, échues, en litige) ?
+5. **Qu'est-ce qui a été corrigé, annulé, régularisé ou dérogé**, par qui et pourquoi ?
 
 ### 1.2 Finalité
 
-> Remplacer le suivi Excel par un **journal de caisse inaltérable**, dans lequel le solde est une **conséquence mécanique** des mouvements effectifs d'espèces, jamais une saisie manuelle, et où chaque sortie d'argent est **autorisée, justifiée (immédiatement ou par régularisation) et traçable** de bout en bout.
+> Remplacer le suivi Excel par un **journal de caisse inaltérable**, dans lequel le solde est la conséquence mécanique des **mouvements réels d'espèces**, et où chaque sortie est **autorisée, justifiée (immédiatement ou par régularisation) et traçable**.
 
-### 1.3 Ce que le logiciel apporte par rapport à Excel
+### 1.3 Apports par rapport à Excel
 
-| Problème typique avec Excel | Réponse du logiciel |
+| Problème avec Excel | Réponse du logiciel |
 |---|---|
-| Cellules modifiables, lignes supprimables | Journal en ajout seul ; corrections par contre-passation |
-| Solde recalculé à la main ou par formule fragile | Solde calculé uniquement à partir des écritures |
-| Justificatifs papier dispersés | Justificatifs numérisés et rattachés à l'opération |
-| Bons de sortie manuscrits, non numérotés | Autorisations générées, numérotées, imprimables, vérifiables |
-| Avances oubliées, jamais régularisées | Suivi des avances ouvertes, ancienneté, relances |
-| Écarts de caisse « absorbés » discrètement | Écart enregistré, expliqué, validé avant toute régularisation |
-| Aucune séparation des rôles | Droits par rôle, circuit de validation, séparation des tâches |
-| Aucune trace de « qui a changé quoi » | Historique complet et horodaté de chaque opération |
+| Lignes modifiables ou supprimables | Journal en ajout seul ; contre-passation |
+| Solde recalculé à la main | Solde calculé à partir des seules écritures |
+| Bons de sortie manuscrits | Autorisations générées, numérotées, vérifiables |
+| Montant prévu ≠ montant réellement remis | Comptabilisation du seul montant remis |
+| Avances oubliées ou cumulées | Délai, relances, plafond d'encours, blocage, litige |
+| Écarts « absorbés » | Constat, explication, investigation, décision hiérarchique |
+| Aucune séparation des rôles | Plafonds par profil, séparation des tâches, dérogations tracées |
+| Aucune trace des changements | Historique complet de chaque objet |
 
-### 1.4 Concept central de conception
+### 1.4 Principes structurants ✅
 
-- **Les opérations métier** ont un **cycle de vie** : brouillon, soumission, approbation ou rejet, puis exécution.
-- **Le journal de caisse** est un **grand livre en ajout seul** : il ne reçoit une écriture qu'au moment où **des espèces entrent ou sortent physiquement** (D-01). Une écriture n'est jamais modifiée ni supprimée.
-- **Le solde théorique est la somme des écritures du journal.** Le **solde physique** est le résultat d'un comptage ; il ne modifie jamais le journal directement (D-05).
+1. **Règle d'or (D-07)** — Le journal de caisse ne contient **que les mouvements réels d'espèces**. Les approbations, impressions, justificatifs, constats d'écarts, dérogations, litiges, décisions et autres événements administratifs sont conservés dans l'**historique**, sans écriture financière.
+2. **Journal inaltérable** — Une écriture n'est jamais modifiée ni supprimée.
+3. **Comptabilisation unique** — Une opération génère au plus une écriture de comptabilisation, pour le montant **réellement** remis ou reçu (D-16).
+4. **Annulation par écriture inverse** — Jamais par suppression.
+5. **Solde jamais négatif** — Interdiction absolue, sans dérogation possible (D-11).
+6. **Le théorique ne se recale sur le physique qu'après décision** — Un écart est traité avant toute régularisation (D-05, D-15).
 
-> **Règle d'or** : le journal ne retrace que des **mouvements d'espèces**. Tout ce qui n'est pas un mouvement d'espèces (approbation, impression, rattachement d'un justificatif, régularisation documentaire d'une avance, constat d'écart) est **tracé dans l'historique**, mais **n'écrit pas dans le journal**. C'est ce qui rend la double comptabilisation structurellement impossible.
+### 1.5 Hors périmètre initial
+
+| Élément | Décision |
+|---|---|
+| Avances sur salaire, prêts aux salariés | ✅ Exclus (D-14) |
+| Retenues sur salaire | ✅ Procédure externe (D-08) |
+| Multi-caisse, multi-devise, multi-site | 🟡 Non exposés ; architecture préparée (Q-09) |
+| Encaissement clients, facturation, POS | ✅ Exclus dès l'origine |
 
 ---
 
@@ -127,42 +135,35 @@ Il ne vend rien, n'encaisse aucun client et ne facture pas. Il répond à tout m
 
 ### 2.1 Acteurs humains
 
-| Acteur | Responsabilités | Statut |
-|---|---|---|
-| **Caissier** | Saisit les opérations, joint les justificatifs, **remet ou reçoit physiquement les espèces** (déclencheur de la comptabilisation), imprime les autorisations, enregistre les régularisations d'avances, effectue le comptage et constate les écarts. | ✅ |
-| **Demandeur / bénéficiaire** | Salarié ou tiers qui demande une sortie, reçoit des fonds, doit régulariser une avance ou restitue de l'argent. Signe les pièces lors des remises et restitutions. | 🟡 compte utilisateur ou simple tiers référencé (Q-05) |
-| **Approbateur** (responsable hiérarchique, DAF, gérant) | Approuve ou rejette les sorties selon les plafonds ; valide les annulations, les régularisations d'avances et les **écarts de caisse**. | ✅ (rôle) / 🟡 (plafonds) |
-| **Contrôleur / auditeur interne** | Consulte tout en lecture, contrôle les rapprochements et les avances, exporte l'historique. Aucun droit de création. | 🟡 |
-| **Direction** | Consultation du tableau de bord et des rapports. | 🟡 |
-| **Comptable** | Exporte vers la comptabilité générale ; gère les catégories et l'imputation. | 🟡 (Q-11) |
-| **Administrateur fonctionnel** | Gère les utilisateurs, les rôles, les paramètres. **Ne peut pas** saisir ni valider d'opérations financières. | 🟡 |
-
-### 2.2 Acteurs non humains
-
-| Acteur | Rôle |
+| Acteur | Responsabilités |
 |---|---|
-| **Système** | Calcule le solde, numérote, horodate, génère les écritures, applique les contrôles (dont l'interdiction du solde négatif), produit les PDF. |
-| **Tâches planifiées** | Contrôle d'intégrité du journal, relances d'avances en retard, rappels de clôture, sauvegardes. |
-| **Logiciel comptable externe** (optionnel) | Destinataire des exports. |
+| **Caissier** | Saisit les opérations ; **remet ou reçoit** les espèces et saisit le **montant réel** ; imprime les pièces ; enregistre les dépôts de régularisation ; effectue les comptages ; **constate** les écarts et rédige l'explication initiale ; prépare les clôtures. |
+| **Demandeur / bénéficiaire** | Demande une sortie ; reçoit des fonds ; régularise ses avances ; restitue les reliquats ; signe les pièces. |
+| **Approbateur** (selon profil et plafond — D-12) | Approuve ou rejette les opérations dans la limite de son plafond ; valide les régularisations, annulations, dérogations ; **mène ou ordonne l'investigation** d'un écart et **prend la décision hiérarchique** ; valide les clôtures définitives. |
+| **Contrôleur / auditeur interne** | Lecture intégrale ; peut être désigné **investigateur** d'un écart ; exporte l'historique. |
+| **Direction** | Tableau de bord et rapports ; niveau d'approbation le plus élevé. |
+| **Comptable** | Exports ; catégories et imputations (Q-11). |
+| **Administrateur fonctionnel** | Utilisateurs, profils, plafonds, paramètres. **Aucune** opération financière. |
 
-### 2.3 Séparation des tâches 🟡
+### 2.2 Séparation des tâches 🟡
 
 | Action | Caissier | Approbateur | Contrôleur | Admin |
 |---|:-:|:-:|:-:|:-:|
-| Créer une dépense / une demande de sortie / une avance | ✔ | ✔ | — | — |
-| Approuver une sortie | — | ✔ (si pas l'auteur) | — | — |
-| Remettre les fonds (comptabilisation) | ✔ | — | — | — |
-| Recevoir des fonds (comptabilisation) | ✔ | — | — | — |
-| Enregistrer la régularisation d'une avance | ✔ | — | — | — |
-| Valider la régularisation d'une avance | — | ✔ | — | — |
-| Constater et expliquer un écart | ✔ | — | — | — |
-| Valider un écart | — | ✔ | — | — |
-| Annuler une opération comptabilisée | Demande | Valide | — | — |
-| Clôturer la caisse | Prépare | Valide | Consulte | — |
-| Gérer utilisateurs et rôles | — | — | — | ✔ |
-| Consulter l'historique complet | — | Partiel | ✔ | ✔ |
+| Créer une opération | ✔ | ✔ | — | — |
+| Approuver (dans son plafond, si pas l'auteur) | — | ✔ | — | — |
+| Remettre / recevoir les fonds | ✔ | — | — | — |
+| Demander une dérogation | ✔ | ✔ | — | — |
+| Approuver une dérogation | — | ✔ (habilité) | — | — |
+| Valider une régularisation d'avance | — | ✔ | — | — |
+| Mettre une avance en litige | — | ✔ | — | — |
+| Constater un écart | ✔ | — | — | — |
+| Investiguer un écart | — | ✔ | ✔ | — |
+| Décider du traitement d'un écart | — | ✔ (supérieur au constatant) | — | — |
+| Clôture quotidienne provisoire | ✔ | — | — | — |
+| Clôture définitive | Prépare | ✔ | Consulte | — |
+| Paramétrer plafonds et profils | — | — | — | ✔ |
 
-> ⚠️ **Décision signalée** : une même personne ne peut jamais **créer et approuver** la même opération, ni **constater et valider** un même écart. L'assouplissement pour les petites structures reste ouvert (Q-04).
+> ⚠️ **S-01** : nul ne peut approuver sa propre opération, valider son propre écart ou approuver sa propre dérogation. L'assouplissement pour les petites structures reste ouvert (Q-04).
 
 ---
 
@@ -172,296 +173,332 @@ Il ne vend rien, n'encaisse aucun client et ne facture pas. Il répond à tout m
 
 ```mermaid
 flowchart TB
-  subgraph Entrées["Opérations métier (cycle de vie)"]
-    APP[Approvisionnements +]
-    DEP[Dépenses justifiées −]
-    AUT[Autorisations de sortie −<br/>définitive · avance]
-    RES[Restitutions en caisse +]
-    RBF[Remboursements de frais −]
+  subgraph OPS["Opérations métier"]
+    APP["Approvisionnement +"]
+    DEP["Dépense justifiée −"]
+    AUT["Autorisation de sortie −<br/>définitive · avance"]
+    RES["Restitution en caisse +"]
+    RBF["Remboursement de frais −"]
   end
 
-  WF[Circuit de validation<br/>approbation ≠ comptabilisation]
-  EXE[Exécution physique<br/>remise / réception des espèces]
-  COMPTA[Moteur de comptabilisation<br/>unicité · solde ≥ 0 · période ouverte]
-  JOURNAL[(Journal de caisse<br/>ajout seul)]
-  ST[Solde théorique]
+  WF["Validation<br/>plafonds par profil · dérogations"]
+  EXE["Exécution physique<br/>montant réellement remis / reçu"]
+  M08["Moteur de comptabilisation<br/>unicité · solde ≥ 0 absolu"]
+  J[("Journal de caisse<br/>mouvements réels uniquement")]
+  ST["Solde théorique"]
 
-  APP & DEP & AUT & RES & RBF --> WF --> EXE --> COMPTA --> JOURNAL --> ST
+  OPS --> WF --> EXE --> M08 --> J --> ST
 
-  AVA[Avances & régularisations<br/>justificatifs · reliquat · complément]
-  AUT -- catégorie avance --> AVA
+  AVA["Avances & régularisations<br/>encours · échéance · litige"]
+  AUT -- avance --> AVA
   AVA -- reliquat --> RES
   AVA -- complément --> RBF
 
-  ANN[Annulations<br/>contre-passation] --> COMPTA
+  ANN["Annulations"] --> M08
 
-  CPT[Comptage physique] --> SP[Solde physique]
-  ST & SP --> ECA[Écarts de caisse<br/>constaté · expliqué · validé]
-  ECA -- après validation --> COMPTA
-  ECA --> CLO[Clôture & verrouillage]
+  CPT["Comptage"] --> SP["Solde physique"]
+  ST & SP --> ECA["Écart<br/>constat · explication · investigation · décision"]
+  ECA -- décision validée --> M08
+  ECA --> CLO["Clôtures<br/>quotidienne · périodique<br/>provisoire · définitive"]
 
-  DOC[Gestion documentaire]
-  DEP & AUT & AVA & RBF -.-> DOC
-  JOURNAL --> REP[Rapports & exports]
-  ST --> TDB[Tableau de bord]
-  HIST[Historique & piste d'audit] -.transverse.- WF & COMPTA & AVA & ECA
+  HIST["Historique<br/>événements administratifs"]
+  WF & AVA & ECA & CLO -.-> HIST
 ```
 
-### 3.2 Cycle de vie d'une opération ✅ (D-01)
+### 3.2 Cycle de vie d'une opération ✅
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Brouillon
-  Brouillon --> Soumise : soumettre
-  Brouillon --> Abandonnée : abandonner (brouillon uniquement)
-  Soumise --> Brouillon : renvoyer pour correction
-  Soumise --> Rejetée : rejeter (motif obligatoire)
-  Soumise --> Approuvée : approuver
-  Approuvée --> Expirée : délai dépassé sans exécution
-  Approuvée --> Rejetée : retrait de l'approbation (motif)
-  Approuvée --> Comptabilisée : remise ou réception effective des fonds
-  Comptabilisée --> Annulée : contre-passation (motif + validation)
-  Rejetée --> [*]
-  Abandonnée --> [*]
-  Expirée --> [*]
-  Annulée --> [*]
+  state "Brouillon" as BR
+  state "Soumise" as SO
+  state "Approuvée" as AP
+  state "Rejetée" as RJ
+  state "Abandonnée" as AB
+  state "Expirée" as EX
+  state "Comptabilisée" as CO
+  state "Annulée" as AN
+
+  [*] --> BR
+  BR --> SO : soumettre
+  BR --> AB : abandonner
+  SO --> BR : renvoyer pour correction
+  SO --> RJ : rejeter (motif)
+  SO --> AP : approuver (dans le plafond du profil)
+  AP --> RJ : retrait d'approbation (motif)
+  AP --> EX : délai dépassé sans remise
+  AP --> CO : remise/réception effective (montant réel)
+  CO --> AN : contre-passation validée
 ```
 
-| État | Impact sur le solde théorique | Modifiable | Supprimable |
+| État | Impact sur le solde | Modifiable | Supprimable |
 |---|---|---|---|
-| Brouillon | Non | Oui (modifications historisées) | Oui (abandon tracé) |
-| Soumise | Non | Non (sauf renvoi) | Non |
-| **Approuvée** | **Non** — apparaît en **engagement** | Non | Non |
-| Expirée / Rejetée | Non | Non | Non (conservée) |
-| **Comptabilisée** | **Oui — une écriture au journal** | **Jamais** | **Jamais** |
-| Annulée | Oui — écriture inverse au journal | Jamais | Jamais |
+| Brouillon | Non | Oui (historisé) | Abandon tracé |
+| Soumise | Non | Non | Non |
+| Approuvée | Non — **engagement** du montant approuvé | Non | Non |
+| Rejetée / Expirée | Non | Non | Non |
+| **Comptabilisée** | **Oui — montant réellement remis/reçu** | Jamais | Jamais |
+| Annulée | Écriture inverse | Jamais | Jamais |
 
-**Déclencheur de comptabilisation** ✅ : l'action explicite du caissier « **Fonds remis** » (sorties) ou « **Fonds reçus** » (entrées), avec confirmation du montant effectivement remis/reçu, date et, pour les sorties, signature du bénéficiaire.
+### 3.3 Remise partielle ✅ (D-16)
 
-> ⚠️ **Décision signalée** : le montant comptabilisé est **égal** au montant approuvé. Une remise d'un montant différent n'est pas autorisée ; il faut rejeter et ressaisir (Q-19).
+**Exemple** : autorisation approuvée de 100 000 FCFA ; remise effective de 80 000 FCFA.
 
-> 🟡 **Cas de l'approvisionnement** : la saisie et la réception sont souvent simultanées. Le circuit peut être raccourci (saisie → confirmation de réception par un second acteur → comptabilisation), sans approbation préalable (Q-20).
+| Élément | Valeur | Effet |
+|---|---|---|
+| Montant approuvé | 100 000 | Engagement tant que non remis ; aucune écriture |
+| Montant remis | 80 000 | **Écriture unique de −80 000** |
+| Non remis | 20 000 | **Aucune écriture** ; l'engagement correspondant est **libéré** |
+| Montant de l'avance à régulariser (si avance) | **80 000** | Base du reliquat, du solde de l'avance et de l'encours |
 
-### 3.3 Catalogue des opérations
+**Règles associées** :
 
-| Opération | Sens | Pièce | Écriture déclenchée par | Statut |
+- 0 < montant remis ≤ montant approuvé ; une remise supérieure exige une nouvelle approbation.
+- Une remise partielle exige un **motif** (ex. solde insuffisant, besoin réduit).
+- Le contrôle « solde ≥ 0 » porte sur le **montant remis** : une remise partielle permet de servir une demande lorsque le solde ne couvre pas la totalité.
+- ⚠️ **S-10** : une opération ne donne lieu qu'à **une seule remise**. Le non-remis est **libéré définitivement** ; s'il faut verser le complément plus tard, on crée une nouvelle demande. Cette option préserve la comptabilisation unique (Q-34).
+- La remise partielle s'applique aux sorties définitives, aux avances et aux remboursements de frais. Pour la dépense justifiée, voir Q-41.
+
+### 3.4 Catalogue des opérations
+
+| Opération | Sens | Pièce | Comptabilisation | Statut |
 |---|---|---|---|---|
-| **Approvisionnement** | + | Pièce de provenance (retrait bancaire, remise de la direction) | Réception effective | ✅ |
-| **Dépense justifiée** | − | Justificatif externe obligatoire | Remise effective | ✅ |
-| **Autorisation de sortie — définitive** | − | Autorisation générée par le logiciel | Remise effective | ✅ (D-03) |
-| **Autorisation de sortie — avance à régulariser** | − | Autorisation générée par le logiciel ; justificatifs ultérieurs | Remise effective (montant avancé) | ✅ (D-03) |
-| **Restitution en caisse** | + | Reçu de caisse généré | Réception effective | ✅ (D-02) |
-| **Remboursement de frais** (salarié ou tiers) | − | Justificatif externe de la dépense avancée par le bénéficiaire | Remise effective | ✅ (D-02) |
-| **Annulation** | Inverse de l'origine | Motif, lien vers l'origine | Validation de l'annulation | ✅ |
-| **Régularisation d'écart** | ± | Procès-verbal d'écart | Validation de l'écart | ✅ (D-05) |
-| **Écriture d'ouverture** | + | PV de reprise (comptage initial) | Validation de la reprise | 🟡 |
+| Approvisionnement | + | Pièce de provenance | Réception effective (montant reçu) | ✅ |
+| Dépense justifiée | − | Justificatif externe | Remise effective | ✅ |
+| Autorisation — sortie définitive | − | Autorisation générée | Remise effective (montant remis) | ✅ |
+| Autorisation — avance à régulariser | − | Autorisation générée + justificatifs ultérieurs | Remise effective (montant remis) | ✅ |
+| Restitution en caisse | + | Reçu généré | Réception effective | ✅ |
+| Remboursement de frais | − | Justificatif externe | Remise effective | ✅ |
+| Annulation | Inverse | Motif + lien | Validation de l'annulation | ✅ |
+| Régularisation d'écart | ± | PV d'écart + décision | Validation de la décision | ✅ |
+| Ouverture (reprise Excel) | + | PV de comptage initial | Validation de la reprise | 🟡 |
 
-### 3.4 Remboursements : deux opérations distinctes ✅ (D-02)
+### 3.5 Restitutions et remboursements de frais ✅ (D-02)
 
-| | **Restitution en caisse** | **Remboursement de frais** |
+| | Restitution en caisse | Remboursement de frais |
 |---|---|---|
-| Sens | **Entrée** (+) | **Sortie** (−) |
-| Définition | De l'argent **revient** dans la caisse | La caisse **rembourse** un salarié ou un tiers qui a payé une dépense de l'entreprise avec ses propres fonds |
-| Exemples | Reliquat d'une avance ; trop-perçu rendu ; somme restituée après une sortie erronée | Achat de fournitures payé par un salarié ; frais de déplacement avancés |
-| Pièce | Reçu de caisse généré par le logiciel, signé par la personne qui restitue | Justificatif externe de la dépense (facture, ticket) |
-| Lien | Obligatoire avec l'avance d'origine pour un reliquat ; facultatif sinon (motif obligatoire) | Facultatif avec une avance (cas du complément, voir 3.5) |
-| Circuit | Réception effective → comptabilisation | Saisie + justificatif → approbation → remise → comptabilisation |
-| Contrôle « solde ≥ 0 » | Sans objet (entrée) | Oui |
+| Sens | Entrée (+) | Sortie (−) |
+| Définition | De l'argent revient dans la caisse | La caisse rembourse un salarié ou un tiers ayant payé une dépense de l'entreprise |
+| Cas | Reliquat d'avance ; trop-perçu ; restitution consécutive à une décision sur un écart | Frais avancés ; complément d'avance (J > A) |
+| Pièce | Reçu de caisse généré | Justificatif externe |
+| Circuit | Réception → comptabilisation | Saisie → approbation → remise (éventuellement partielle) → comptabilisation |
 
-> 🟡 **Nomenclature proposée** : « Restitution en caisse » et « Remboursement de frais », pour éviter définitivement l'ambiguïté du seul mot « remboursement ». À valider (Q-21).
+### 3.6 Avances à régulariser ✅ (D-03, D-08, D-10, D-17)
 
-> ❓ Une restitution **qui n'est pas liée** à une avance (ex. trop-perçu) ne doit-elle être possible qu'en référence à une opération antérieure ? Voir Q-22.
+#### 3.6.1 Notations
 
-### 3.5 Autorisations de sortie et avances ✅ (D-03)
+**A** = montant **remis** (et non approuvé) · **J** = justificatifs acceptés · **R** = reliquats restitués · **C** = compléments versés · **X** = régularisations externes (Q-33).
 
-#### 3.5.1 Les deux catégories
+**Solde de l'avance = A − J − R + C − X.** L'avance est régularisée lorsque ce solde vaut 0 et que la régularisation est validée.
 
-| | **Sortie définitive** | **Avance à régulariser** |
-|---|---|---|
-| Nature | Dépense close au moment de la remise | Fonds confiés au bénéficiaire, à justifier ultérieurement |
-| Justificatif externe | Non requis | Requis **lors de la régularisation** |
-| Écriture à la remise | − montant (une seule fois) | − montant avancé (une seule fois) |
-| Écritures ultérieures | Aucune | Uniquement des **mouvements d'espèces réels** : reliquat restitué (+) ou complément versé (−) |
-| Suivi | Clôturée à la remise | Reste **ouverte** jusqu'à régularisation complète |
-| Choix de la catégorie | À la création ; **non modifiable après la remise** (sinon annulation + ressaisie) | Idem |
-
-#### 3.5.2 Cycle de vie d'une avance
+#### 3.6.2 Cycle de vie
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Approuvée
-  Approuvée --> Remise : fonds remis (écriture − A)
-  Remise --> EnRégularisation : dépôt de justificatifs et/ou reliquat
-  EnRégularisation --> EnRégularisation : dépôts partiels successifs
-  EnRégularisation --> AValider : régularisation complète déclarée
-  AValider --> EnRégularisation : refus (motif)
-  AValider --> Régularisée : validation (solde de l'avance = 0)
-  Remise --> EnRetard : délai dépassé
-  EnRégularisation --> EnRetard : délai dépassé
-  EnRetard --> EnRégularisation : dépôt
-  EnRetard --> Litige : décision de l'approbateur
-  Régularisée --> [*]
+  state "Approuvée" as AP
+  state "Remise" as RE
+  state "En régularisation" as ER
+  state "À valider" as AV
+  state "Régularisée" as RG
+  state "Échue" as EC
+  state "En litige" as LI
+  state "Annulée" as AN
+
+  [*] --> AP
+  AP --> RE : remise effective (écriture − A)
+  RE --> ER : dépôt (justificatifs et/ou reliquat)
+  ER --> ER : dépôts partiels
+  ER --> AV : solde = 0 déclaré
+  AV --> ER : refus (motif)
+  AV --> RG : validation
+  RE --> EC : délai dépassé
+  ER --> EC : délai dépassé
+  EC --> ER : dépôt
+  EC --> LI : décision de l'approbateur (motif)
+  LI --> ER : dépôt ultérieur
+  RE --> AN : annulation (conditions § 3.6.6)
+  RG --> [*]
 ```
 
-#### 3.5.3 Mécanique de régularisation — comptabilisation unique
+- Une avance **échue** ou **en litige** reste **ouverte** indéfiniment. Elle ne se transforme **jamais automatiquement** en dépense (D-08).
+- Le litige n'a **aucun effet sur le journal** : c'est un statut administratif tracé.
+- La **sortie du litige** se fait par dépôt de justificatifs ou restitution. La façon d'acter le résultat d'une procédure externe (retenue sur salaire, recouvrement) est à préciser (Q-33).
 
-Notations : **A** = montant avancé · **J** = total des justificatifs acceptés · **R** = reliquat restitué en espèces.
+#### 3.6.3 Mécanique de régularisation
 
-| Situation | Écritures au journal | Ce qui n'écrit **pas** au journal |
+| Situation | Écriture au journal | Événement administratif (historique) |
 |---|---|---|
-| Remise de l'avance | **− A** (une seule fois) | — |
-| J + R = A (cas normal) | **+ R** (restitution de reliquat, liée à l'avance), si R > 0 | Les justificatifs J : rattachés à l'avance et **imputés par nature de dépense**, sans mouvement d'espèces |
-| J > A (le bénéficiaire a dépensé plus) | **− (J − A)** : remboursement de frais lié à l'avance, **soumis à approbation** | Les justificatifs à hauteur de A |
-| J + R < A (manquant) | Aucune écriture automatique | Le montant non justifié reste une **avance ouverte** au nom du bénéficiaire, jusqu'à décision (Q-23) |
+| Remise | **− A** (une seule fois) | Signature du bénéficiaire |
+| Dépôt de justificatifs | **Aucune** | Rattachement, imputation par nature |
+| Restitution du reliquat | **+ R** (restitution liée, R ≤ solde de l'avance) | Reçu |
+| J > A | **− C** (remboursement de frais lié, approuvé) | Approbation du complément |
+| Manquant persistant | **Aucune** | Échéance, relances, litige |
+| Retenue sur salaire (externe) | **Aucune** (l'argent ne revient pas dans la caisse) | ⚠️ Régularisation externe documentée, si retenue (Q-33) |
 
-**Garanties** :
+#### 3.6.4 Éligibilité d'une nouvelle avance ✅ (D-10)
 
-- L'avance n'est comptabilisée **qu'une fois**, à la remise.
-- Les justificatifs d'une avance **ne créent jamais** d'écriture de caisse : l'argent est déjà sorti.
-- Le reliquat et le complément sont des **opérations distinctes**, liées à l'avance, qui retracent chacune un **mouvement réel** d'espèces.
-- **Solde de l'avance** = A − J − R + complément versé. L'avance est régularisée lorsque ce solde vaut 0.
+Contrôles appliqués à la **demande**, à l'**approbation** et à nouveau à la **remise** (la situation peut changer entre-temps) :
 
-#### 3.5.4 Effet sur les états financiers
-
-Le logiciel distingue deux lectures, à ne pas confondre :
-
-| Lecture | Contenu | Usage |
+| Contrôle | Règle | Si non satisfait |
 |---|---|---|
-| **Flux de caisse** (journal) | Remise de l'avance (−A), reliquat (+R), complément (−) | Solde, rapprochement, clôture |
-| **Dépenses par nature** | Dépenses justifiées + sorties définitives + remboursements de frais + **justificatifs des avances régularisées** (J) | Analyse des charges, export comptable |
-| **Avances en cours** | Solde des avances non régularisées | Suivi des fonds sortis non encore justifiés |
+| Avance échue | Le bénéficiaire n'a aucune avance *Échue* ou *En litige* | **Blocage**, sauf **dérogation approuvée et tracée** |
+| Plafond d'encours | Encours du bénéficiaire + nouvelle demande ≤ plafond | Blocage, sauf dérogation (⚠️ Q-36) |
 
-> Une avance non régularisée n'est **pas** une dépense : elle apparaît dans « avances en cours », pas dans « dépenses par nature ».
+⚠️ **S-11 — Calcul de l'encours** : somme des **soldes des avances remises non régularisées** + **montants approuvés non encore remis**. Les avances en litige restent comprises dans l'encours (Q-39).
 
-### 3.6 Solde théorique, solde physique et écarts ✅ (D-05)
+#### 3.6.5 Délais, alertes et relances ✅ (D-10)
 
-#### 3.6.1 Définitions
-
-| Notion | Définition | Peut-il être modifié directement ? |
+| Événement | Moment (paramétrable) | Destinataires 🟡 |
 |---|---|---|
-| **Solde théorique** | Somme des écritures du journal | Non — uniquement par de nouvelles écritures |
-| **Solde physique** | Résultat d'un comptage par billetage, daté, attribué | Non — c'est un constat |
-| **Écart** | Solde physique − solde théorique, à l'instant du comptage | Objet à part entière, avec son propre cycle |
+| Alerte préventive | N jours avant l'échéance | Bénéficiaire |
+| Passage à *Échue* | À l'échéance | Bénéficiaire, caissier |
+| Relance | Tous les N jours après échéance | Bénéficiaire |
+| Escalade | Après N relances | Approbateur, hiérarchie |
 
-#### 3.6.2 Cycle de vie d'un écart
+Le délai est paramétrable globalement et peut être fixé **par avance** lors de l'approbation (🟡).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Constaté : comptage ≠ théorique
-  Constaté --> EnAnalyse : explication en cours
-  EnAnalyse --> Résolu_sans_écriture : cause = opération oubliée ou erreur de saisie<br/>(saisie ou annulation de l'opération concernée, puis recomptage)
-  EnAnalyse --> Soumis : explication rédigée
-  Soumis --> EnAnalyse : refus (motif)
-  Soumis --> Validé : validation par l'approbateur
-  Validé --> Régularisé : écriture d'écart (manquant − / excédent +)
-  Résolu_sans_écriture --> [*]
-  Régularisé --> [*]
-```
+#### 3.6.6 Annulation d'une avance ✅ (D-17)
 
-**Règles clés** :
+Une avance ne peut être annulée que si **aucune régularisation rattachée n'est en cours**. ⚠️ Interprétation proposée (Q-35), plus stricte, pour protéger le solde :
 
-1. Un écart est **toujours enregistré**, même s'il est résolu ensuite.
-2. **Aucune écriture** n'est passée tant que l'écart n'est pas **validé** ✅.
-3. Si l'explication révèle une **opération oubliée ou erronée**, on traite cette opération par la voie normale (saisie, annulation) — on ne masque pas l'erreur par une écriture d'écart. L'écart résiduel éventuel suit son propre cycle.
-4. L'écriture de régularisation aligne le solde théorique sur le solde physique, **jamais l'inverse**.
-5. Le solde physique étant par nature ≥ 0, la régularisation d'un manquant ne peut pas rendre le solde négatif.
-
-#### 3.6.3 Clôture
-
-1. Le caissier lance la clôture d'une période (fréquence : Q-07).
-2. Le système fige le solde théorique à l'instant T.
-3. Le caissier saisit le comptage par billetage → solde physique.
-4. Si écart ≠ 0 → cycle de l'écart (3.6.2).
-5. ⚠️ **Décision signalée** : la clôture **ne peut pas être finalisée** tant qu'un écart de la période n'est pas *Résolu* ou *Régularisé* ; l'écriture d'écart est donc datée dans la période clôturée (Q-24).
-6. Le procès-verbal de clôture mentionne : solde d'ouverture, total des entrées et sorties, solde théorique, solde physique, écart et son traitement, **avances en cours**, **engagements** (approuvés non remis).
-7. La période est verrouillée ; le solde de clôture devient le solde d'ouverture suivant.
-8. Les **avances ouvertes ne bloquent pas** la clôture : elles s'étendent sur plusieurs périodes et figurent au PV.
-
-### 3.7 Historique et traçabilité ✅ (D-06)
-
-Chaque objet métier (opération, avance, écart, clôture) dispose d'une **ligne de vie** chronologique, consultable et exportable :
-
-| Événement tracé | Données conservées |
+| Élément rattaché | Condition préalable à l'annulation de l'avance |
 |---|---|
-| Création, modification de brouillon | Valeurs avant/après, auteur, date/heure |
-| Soumission, renvoi, approbation, rejet, retrait, expiration | Décideur, niveau d'approbation, commentaire/motif |
-| Comptabilisation | N° d'écriture, montant, solde avant/après, caissier, bénéficiaire/signataire |
-| Annulation | Demandeur, valideur, motif, n° de l'écriture inverse |
-| Régularisation d'avance | Chaque dépôt (justificatifs, reliquat), validation ou refus, solde de l'avance après dépôt |
-| Écart | Comptage, explication, décision, écriture de régularisation éventuelle |
-| Impression / réimpression / export | Utilisateur, date, original ou duplicata |
-| Rattachement de justificatif | Fichier, empreinte, utilisateur |
+| Restitution de reliquat comptabilisée (+R) | **Doit être annulée** au préalable |
+| Complément comptabilisé (−C) | **Doit être annulé** au préalable |
+| Justificatifs rattachés | Doivent être **détachés** (événement tracé) |
+| Dépôt *À valider* | Doit être refusé ou retiré |
 
-Les événements sont eux-mêmes en **ajout seul** : l'historique ne peut pas être modifié.
+**Justification** : si l'on annulait (+A) une avance dont le reliquat (+R) reste comptabilisé, le solde théorique serait majoré de R, alors que ces espèces sont déjà comptées. L'annulation de l'avance ne sert qu'à corriger une **erreur** (par exemple des fonds enregistrés comme remis qui ne l'ont jamais été).
+
+### 3.7 Soldes, écarts et investigation ✅ (D-05, D-15)
+
+#### 3.7.1 Définitions
+
+| Notion | Définition |
+|---|---|
+| Solde théorique | Somme des écritures du journal |
+| Solde physique | Comptage par billetage FCFA, daté, attribué |
+| Écart brut | Physique − théorique |
+| **Écart reporté** | Écarts antérieurs constatés mais non encore régularisés |
+| **Écart nouveau** | Écart brut − écarts reportés |
+
+⚠️ **S-12** : la notion d'**écart reporté** est indispensable dès lors qu'une clôture provisoire (D-09) laisse un écart non régularisé. Sinon, le même écart serait de nouveau constaté à chaque clôture quotidienne suivante.
+
+#### 3.7.2 Cycle de l'écart
+
+```mermaid
+stateDiagram-v2
+  state "Constaté" as CS
+  state "Expliqué" as EP
+  state "En investigation" as IV
+  state "Décision proposée" as DP
+  state "Décidé" as DC
+  state "Régularisé" as RG
+  state "Résolu sans écriture" as RS
+
+  [*] --> CS : comptage ≠ théorique
+  CS --> EP : explication du caissier
+  EP --> IV : investigation ordonnée
+  EP --> DP : explication suffisante
+  IV --> DP : conclusions
+  DP --> IV : complément demandé
+  DP --> DC : décision hiérarchique
+  DC --> RG : écriture d'écart (manquant − / excédent +)
+  DC --> RS : cause = opération oubliée ou erronée, traitée par la voie normale
+```
+
+#### 3.7.3 Décisions hiérarchiques possibles 🟡 (Q-40)
+
+| Décision | Effet sur le journal | Effet administratif |
+|---|---|---|
+| Opération oubliée ou erronée identifiée | L'opération réelle est saisie ou annulée par la voie normale | Écart *Résolu sans écriture* |
+| Manquant constaté comme **perte de caisse** | Écriture **ECM** (−) | Imputée en charge (catégorie dédiée) |
+| Excédent constaté | Écriture **ECE** (+) | — |
+| Responsabilité d'une personne retenue | Écriture ECM (−), puis éventuellement **restitution** (+) si la personne rembourse en espèces | Décision tracée ; toute retenue sur salaire est **externe** |
+
+- ✅ Un manquant **n'est jamais** automatiquement imputé au caissier (D-15).
+- ⚠️ **S-13** : les écritures issues d'une décision (ECM/ECE, opération oubliée) sont **datées du jour de leur comptabilisation** (période ouverte). Elles sont liées à l'écart d'origine et portent la **date de l'événement** à titre informatif. Aucune écriture n'est rétro-datée dans une période close, même provisoirement.
+- Le solde physique étant ≥ 0, une écriture ECM ne peut pas rendre le solde négatif.
+
+### 3.8 Clôtures ✅ (D-09, D-13)
+
+#### 3.8.1 Deux types × deux niveaux
+
+| | **Provisoire** (avec réserve) | **Définitive** |
+|---|---|---|
+| **Quotidienne** | Comptage du jour ; écart non traité accepté **avec réserve** | Aucun écart nouveau ouvert pour ce jour |
+| **Périodique** (semaine, mois…) | Toutes les journées clôturées, au moins provisoirement | Toutes les journées de la période définitivement clôturées |
+
+#### 3.8.2 Effets
+
+| Niveau | Effets |
+|---|---|
+| Provisoire | Le solde théorique et le comptage sont figés ; l'écart est enregistré et **reporté** ; un PV « avec réserve » est émis ; **aucune nouvelle opération** ne peut être datée de ce jour ; le jour suivant s'ouvre |
+| Définitive | Verrouillage total ; PV définitif (mentionnant les écarts et les références de leur traitement) ; plus aucune modification administrative possible sur la période |
+
+#### 3.8.3 Règles
+
+- ✅ Une clôture définitive est **bloquée** tant qu'un écart de la période n'est pas *Régularisé* ou *Résolu*.
+- ⚠️ **S-14** : les clôtures définitives respectent l'**ordre chronologique** : le jour J ne peut être clôturé définitivement avant J−1.
+- ⚠️ **S-15** : si l'écart est nul, la clôture quotidienne passe directement en définitive, sans approbation ; avec écart, elle reste provisoire jusqu'à décision.
+- Les avances ouvertes et les engagements ne bloquent aucune clôture : ils figurent au PV.
+- Jours sans mouvement et existence d'un comptage propre aux clôtures périodiques : Q-37, Q-38.
+
+### 3.9 Dérogations 🟡 (D-10)
+
+La dérogation est un **objet administratif** (aucune écriture) :
+
+| Attribut | Contenu |
+|---|---|
+| Type | Avance malgré une avance échue ; dépassement du plafond d'encours (Q-36) |
+| Portée | **Une seule opération** désignée |
+| Demandeur / approbateur | Personnes distinctes ; approbateur **habilité** par son profil |
+| Motif | Obligatoire |
+| Validité | Limitée dans le temps (🟡) |
+| Trace | Historique et rapport dédié |
+
+✅ **Aucune dérogation n'existe pour le solde négatif** (D-11).
+
+### 3.10 Historique ✅ (D-06, D-07)
+
+Chaque objet (opération, avance, écart, clôture, dérogation) possède une **ligne de vie** en ajout seul : création, modifications, soumission, approbation ou rejet, remise (montant approuvé/remis, motif d'écart), annulation, dépôts de régularisation, échéance, relances, litige, constat, explication, investigation, décision, clôtures, impressions et duplicatas, exports.
 
 ---
 
 ## 4. Architecture technique
 
-### 4.1 Principes directeurs
+*Inchangée sur le fond depuis la v0.2. Les ajustements v0.3 sont marqués.*
 
-| Principe | Justification |
-|---|---|
-| **Application web** | Pas d'installation, mise à jour centralisée, accès multi-postes. |
-| **Monolithe modulaire** | Une seule caisse, volume modéré ; modules strictement séparés pour permettre une extraction future. |
-| **Base relationnelle transactionnelle** | ACID, contraintes d'unicité et verrous indispensables à l'exactitude financière. |
-| **Journal et historique en ajout seul, garantis par la base** | L'interdiction ne doit pas dépendre uniquement du code applicatif. |
-| **Montants en décimal exact** | Jamais de nombres à virgule flottante. |
-| **Sécurité par défaut** | Authentification forte, droits minimaux, chiffrement, traçabilité. |
-| **Prêt pour le multi-caisse, sans l'exposer** | Identifiant de caisse sur chaque donnée (Q-09). |
+### 4.1 Principes
 
-### 4.2 Architecture logique
+Application web · monolithe modulaire · PostgreSQL transactionnel · journal et historique en ajout seul garantis par la base · montants exacts · sécurité par défaut · préparation multi-caisse non exposée.
 
-```mermaid
-flowchart LR
-  U[Navigateur] -->|HTTPS| RP[Reverse proxy TLS]
-  RP --> FE[Front-end SPA]
-  RP --> API[API back-end<br/>monolithe modulaire]
-  API --> DB[(PostgreSQL)]
-  API --> OBJ[(Stockage de fichiers<br/>justificatifs · PDF)]
-  API --> PDF[Moteur PDF]
-  API --> JOBS[Tâches planifiées<br/>intégrité · relances · exports]
-  API --> IDP[Identité<br/>local ou SSO]
-  BK[Sauvegardes chiffrées hors site] --- DB & OBJ
-```
+### 4.2 Pile recommandée 🟡
 
-### 4.3 Pile technologique recommandée 🟡
+| Couche | Recommandation | Alternative |
+|---|---|---|
+| Front-end | React + TypeScript | Vue 3 + TypeScript |
+| Back-end | TypeScript — NestJS | Django ; ASP.NET Core |
+| Base | PostgreSQL 16+ | — |
+| Fichiers | Stockage objet compatible S3 (MinIO) | Système de fichiers chiffré |
+| PDF / Excel | Rendu HTML → PDF côté serveur ; `.xlsx` côté serveur | — |
+| Identité | Comptes locaux + MFA ; SSO OpenID Connect en option | — |
+| Autorisation | RBAC + **matrice de plafonds par profil** (v0.3) + règles métier | — |
+| Tâches | File adossée à PostgreSQL : intégrité, **échéances, relances, escalades** (v0.3) | — |
+| Déploiement | Docker Compose | Kubernetes |
 
-> ⚠️ Recommandations dépendant de vos compétences internes et de votre hébergement (Q-12, Q-13). Inchangées en v0.2.
-
-| Couche | Recommandation | Alternative | Raison |
-|---|---|---|---|
-| Front-end | React + TypeScript | Vue 3 + TypeScript | Écosystème mature, typage fort, formulaires et tableaux riches |
-| Back-end | TypeScript — NestJS | Python — Django ; C# — ASP.NET Core | Modulaire, validation, un seul langage front/back |
-| Base de données | PostgreSQL 16+ | — | `NUMERIC` exact, contraintes, transactions sérialisables, déclencheurs |
-| Stockage fichiers | Stockage objet compatible S3 (MinIO en local) | Système de fichiers chiffré | Justificatifs hors base, empreinte SHA-256 en base |
-| PDF | Rendu HTML → PDF côté serveur | Bibliothèque PDF native | Mise en page fidèle des pièces |
-| Excel | Génération `.xlsx` côté serveur | — | Formats et totaux préservés |
-| Authentification | Comptes locaux + MFA (Argon2) ; SSO OpenID Connect en option | — | Exigence d'entreprise |
-| Autorisation | RBAC + règles métier (plafonds, séparation des tâches) | — | Les droits dépendent aussi du montant et de l'auteur |
-| Tâches de fond | File de tâches adossée à PostgreSQL | Redis | Pas de composant supplémentaire |
-| Déploiement | Docker (Compose) | Kubernetes | Installation reproductible sur site ou cloud |
-
-### 4.4 Mécanismes garantissant l'intégrité financière 🟡
+### 4.3 Mécanismes d'intégrité
 
 | Exigence | Mécanisme |
 |---|---|
-| Journal et historique inaltérables | Déclencheurs refusant modification et suppression ; compte applicatif sans ces droits |
-| Comptabilisation unique | Contrainte d'unicité « (opération, type d'écriture) » en base ; clés d'idempotence sur l'action « Fonds remis / reçus » |
-| **Solde jamais négatif (D-04)** | Contrôle dans **la même transaction** que l'écriture, avec verrou exclusif sur la caisse : deux remises simultanées ne peuvent pas passer toutes deux. Appliqué à **toute écriture sortante** : dépense, sortie définitive, avance, remboursement de frais, complément d'avance, **annulation d'une entrée**. |
-| Liens avance ↔ reliquat/complément | Clé de référence obligatoire ; le reliquat ne peut excéder le solde de l'avance |
-| Détection de falsification | Chaînage par empreinte des écritures ; contrôle quotidien |
-| Numérotation sans trou | Compteur transactionnel par type de pièce et exercice (Q-10) |
-| Horodatage fiable | Horloge serveur (UTC en base) |
-| Intégrité des justificatifs | Empreinte SHA-256 ; immuable après comptabilisation ou régularisation ; détection de réutilisation |
-
-### 4.5 Sécurité et conformité 🟡
-
-HTTPS, protections web usuelles, limitation des tentatives de connexion, sessions expirantes, sauvegardes chiffrées et **tests de restauration**, conservation conforme au droit applicable (Q-14), protection des données personnelles des bénéficiaires.
-
-### 4.6 Évolutivité anticipée (hors périmètre initial)
-
-Multi-caisse, multi-site, multi-devise, saisie mobile des justificatifs par photo, signature électronique, export comptable automatisé.
+| Journal et historique inaltérables | Déclencheurs refusant la modification et la suppression |
+| Comptabilisation unique | Unicité « (opération, type d'écriture) » ; idempotence de l'action « Fonds remis/reçus » |
+| **Montant réel (v0.3)** | Contrainte 0 < montant remis ≤ montant approuvé ; écriture = montant remis |
+| **Solde ≥ 0 absolu (v0.3)** | Contrôle dans la transaction de l'écriture, verrou exclusif sur la caisse ; **aucun chemin de contournement** dans le code, et contrainte également vérifiée en base |
+| **Éligibilité des avances (v0.3)** | Revérifiée dans la transaction de remise (encours, échéances, dérogation valide et non consommée) |
+| **Dates (v0.3)** | Date de l'événement ≠ date de comptabilisation ; aucune écriture dans une journée clôturée |
+| Montants FCFA (v0.3) | ⚠️ Entiers, sans décimales (Q-13) |
+| Détection de falsification | Chaînage par empreinte ; contrôle quotidien |
+| Numérotation | Sans trou, par type et exercice (Q-10) |
 
 ---
 
@@ -469,192 +506,199 @@ Multi-caisse, multi-site, multi-devise, saisie mobile des justificatifs par phot
 
 | # | Risque | Gravité | Mesures |
 |---|---|---|---|
-| R-01 | **Double comptabilisation** (autorisation + dépense ; avance + justificatifs) | Critique | L'autorisation **est** l'opération ; les justificatifs d'avance n'écrivent jamais au journal ; unicité en base |
-| R-02 | **Fraude interne** : création et validation par la même personne | Critique | Séparation des tâches, plafonds, signature du bénéficiaire |
-| R-03 | **Modification a posteriori** | Critique | Ajout seul garanti par la base, chaînage, contre-passation |
-| R-04 | **Écart absorbé** sans explication | Élevée | Écart enregistré, expliqué, validé avant toute écriture ; rapport des écarts |
-| R-05 | **Solde négatif** | Élevée | Contrôle bloquant transactionnel, y compris sur les annulations d'entrées |
-| R-06 | **Remises simultanées** dépassant le solde | Élevée | Verrou exclusif sur la caisse |
-| R-07 | **Justificatif réutilisé** (y compris entre deux avances) | Élevée | Empreinte, alerte de doublon, contrôle à la validation |
-| R-08 | **Autorisation falsifiée** ou réutilisée | Moyenne | Numéro unique, QR code, mention DUPLICATA |
-| R-09 | **Antidatage** | Moyenne | Date de saisie distincte, interdiction dans une période clôturée |
-| R-10 | **Solde d'ouverture erroné** à la reprise | Élevée | Écriture d'ouverture unique après comptage, validée |
-| R-11 | **Annulations abusives** | Moyenne | Motif, validation par un tiers, rapport dédié |
-| R-12 | **Avances jamais régularisées** ou cumulées par un même bénéficiaire | Élevée | Délai, relances, ancienneté, blocage éventuel de nouvelles avances (Q-25), plafond d'encours (Q-25) |
-| R-13 | **Confusion entre avance et dépense** dans les états | Moyenne | Distinction flux de caisse / dépenses par nature / avances en cours |
-| R-14 | **Écriture d'écart utilisée pour masquer une opération oubliée** | Moyenne | Analyse obligatoire, traitement de l'opération réelle en priorité, validation par un tiers |
-| R-15 | **Perte de données** | Critique | Sauvegardes chiffrées hors site, tests de restauration |
-| R-16 | **Accès non autorisé** / compte partagé | Élevée | Comptes nominatifs, MFA, journal des connexions |
-| R-17 | **Non-adoption** (retour à Excel) | Élevée | Ergonomie, formation, double run limité |
-| R-18 | **Dépendance à une seule personne** | Moyenne | Suppléant, passation de caisse (Q-15) |
-| R-19 | **Non-conformité légale** | Moyenne | Conservation paramétrable, avis de l'expert-comptable (Q-14) |
+| R-01 | Double comptabilisation | Critique | Règle d'or ; unicité ; justificatifs d'avance sans écriture |
+| R-02 | Fraude interne | Critique | Plafonds par profil, séparation des tâches, signature |
+| R-03 | Modification a posteriori | Critique | Ajout seul, chaînage |
+| R-04 | Écart absorbé sans explication | Élevée | Constat, explication, investigation, décision |
+| R-05 | Solde négatif | Élevée | Interdiction absolue, sans contournement |
+| R-06 | Remises simultanées | Élevée | Verrou exclusif |
+| R-07 | Justificatif réutilisé | Élevée | Empreinte, alerte de doublon |
+| R-08 | Autorisation falsifiée | Moyenne | Numéro, QR code, duplicata |
+| R-09 | Antidatage | Moyenne | Date de comptabilisation imposée |
+| R-10 | Solde d'ouverture erroné | Élevée | Reprise validée après comptage |
+| R-11 | Annulations abusives | Moyenne | Motif, validation, rapport |
+| R-12 | Avances cumulées ou jamais régularisées | Élevée | Délai, relances, plafond d'encours, blocage, litige |
+| R-13 | **Dérogations banalisées** (v0.3) | Moyenne | Portée unique, habilitation, motif, rapport des dérogations |
+| R-14 | **Montant remis différent du montant saisi** (v0.3) | Moyenne | Saisie du montant réel, motif, signature du bénéficiaire sur ce montant |
+| R-15 | **Clôtures provisoires qui s'accumulent** (v0.3) | Moyenne | Alerte au-delà de N jours ; clôture périodique bloquée tant que les jours ne sont pas définitifs |
+| R-16 | **Mise en cause injustifiée du caissier** (v0.3) | Moyenne | Procédure contradictoire, décision hiérarchique tracée |
+| R-17 | **Annulation d'une avance faussant le solde** (v0.3) | Élevée | Annulation préalable des régularisations comptabilisées (§ 3.6.6) |
+| R-18 | **Annulation légitime d'une entrée bloquée** faute de solde (v0.3) | Faible | Procédure : approvisionnement préalable ; message explicite |
+| R-19 | Perte de données | Critique | Sauvegardes chiffrées, tests de restauration |
+| R-20 | Accès non autorisé | Élevée | Comptes nominatifs, MFA |
+| R-21 | Non-adoption | Élevée | Ergonomie, formation |
+| R-22 | Non-conformité légale | Moyenne | Avis de l'expert-comptable (Q-14) |
 
 ---
 
-## 6. Règles de gestion indispensables
+## 6. Règles de gestion
 
 ### 6.1 Solde et journal
 
 | Code | Règle | Statut |
 |---|---|---|
-| RG-01 | Le solde théorique est **exclusivement calculé** à partir des écritures du journal. | ✅ |
-| RG-02 | Une écriture n'est créée qu'au moment de la **remise ou de la réception effective** d'espèces (ou de la validation d'une annulation ou d'un écart). | ✅ D-01 |
-| RG-03 | Toute opération comptabilisée génère **une et une seule** écriture de comptabilisation. | ✅ |
-| RG-04 | Une écriture n'est **jamais** modifiée ni supprimée. | ✅ |
-| RG-05 | Chaque écriture porte : n° séquentiel, date d'opération, date/heure de saisie, type, montant, sens, solde avant/après, opération d'origine, utilisateur. | 🟡 |
-| RG-06 | **Aucune écriture ne peut rendre le solde théorique négatif.** Toute remise ou annulation qui le rendrait négatif est refusée. Ce contrôle est actif par défaut. | ✅ D-04 |
-| RG-07 | Le montant est strictement positif ; le sens est déterminé par le type d'opération. | 🟡 |
-| RG-08 | Une opération approuvée non exécutée apparaît en **engagement** ; elle ne modifie pas le solde. | ✅ D-01 |
-| RG-09 | À l'approbation, le système **avertit** si le solde courant est inférieur au montant (ou au total des engagements) ; le blocage effectif a lieu à la remise. | 🟡 |
+| RG-01 | Le solde théorique est exclusivement la somme des écritures. | ✅ |
+| RG-02 | **Le journal ne contient que les mouvements réels d'espèces** ; tout événement administratif va dans l'historique. | ✅ D-07 |
+| RG-03 | Une opération génère au plus une écriture de comptabilisation. | ✅ |
+| RG-04 | Une écriture n'est jamais modifiée ni supprimée. | ✅ |
+| RG-05 | Une écriture porte : n°, date de comptabilisation, date de l'événement, date/heure de saisie, type, montant, sens, solde avant/après, origine, utilisateur. | 🟡 |
+| RG-06 | **Aucune écriture ne peut rendre le solde négatif. Interdiction absolue, sans paramètre ni dérogation.** | ✅ D-11 |
+| RG-07 | Montant strictement positif, en FCFA entiers ; le sens dépend du type. | 🟡 / ⚠️ Q-13 |
+| RG-08 | Une opération approuvée non remise constitue un engagement, sans impact sur le solde. | ✅ |
+| RG-09 | Avertissement à l'approbation si le solde est insuffisant ; blocage à la remise. | 🟡 |
 
-### 6.2 Opérations
-
-| Code | Règle | Statut |
-|---|---|---|
-| RG-10 | Un brouillon est modifiable et peut être abandonné ; toutes ses modifications sont historisées. | ✅ D-06 |
-| RG-11 | À partir de la soumission, une opération n'est plus supprimable. | ✅ |
-| RG-12 | Une dépense justifiée ne peut être comptabilisée sans justificatif. | ✅ |
-| RG-13 | Une autorisation de sortie est générée par le logiciel, numérotée, imprimable, et porte une **catégorie** : définitive ou avance. | ✅ D-03 |
-| RG-14 | Une autorisation est comptabilisée **une seule fois**, à la remise, quelle que soit sa catégorie. | ✅ D-03 |
-| RG-15 | La catégorie d'une autorisation n'est plus modifiable après la remise. | 🟡 |
-| RG-16 | Une **restitution en caisse** est une entrée ; un **remboursement de frais** est une sortie soumise à approbation et à justificatif. | ✅ D-02 |
-| RG-17 | Le montant comptabilisé est égal au montant approuvé. | ⚠️ (Q-19) |
-| RG-18 | Toute réimpression porte la mention « DUPLICATA ». | 🟡 |
-| RG-19 | Chaque opération porte : date, montant, motif, catégorie de dépense, bénéficiaire ou provenance. | 🟡 |
-| RG-20 | La date d'opération ne peut être ni future, ni antérieure à la dernière clôture. | 🟡 |
-| RG-21 | Alerte en cas de doublon probable. | 🟡 |
-
-### 6.3 Validation
+### 6.2 Opérations et remise
 
 | Code | Règle | Statut |
 |---|---|---|
-| RG-25 | L'auteur ne peut pas approuver sa propre opération. | 🟡 (Q-04) |
-| RG-26 | Plafonds d'approbation à plusieurs niveaux. | 🟡 (Q-05) |
-| RG-27 | Tout rejet, retrait d'approbation ou refus de régularisation exige un motif. | 🟡 |
-| RG-28 | Une remise exige la signature du bénéficiaire (papier ou confirmation dans le logiciel). | 🟡 |
-| RG-29 | Une opération approuvée non exécutée expire après N jours. | 🟡 |
+| RG-10 | Brouillon modifiable (historisé) ou abandonnable. | ✅ |
+| RG-11 | Aucune suppression après soumission. | ✅ |
+| RG-12 | Dépense justifiée : justificatif obligatoire. | ✅ |
+| RG-13 | Autorisation générée, numérotée, avec catégorie définitive ou avance. | ✅ |
+| RG-14 | Catégorie figée à la remise. | 🟡 |
+| RG-15 | **Le montant comptabilisé est le montant réellement remis ou reçu.** | ✅ D-16 |
+| RG-16 | 0 < montant remis ≤ montant approuvé ; motif obligatoire si inférieur. | ✅ / 🟡 (motif) |
+| RG-17 | Le non-remis n'est pas comptabilisé et libère l'engagement ; une seule remise par opération. | ✅ / ⚠️ S-10 (Q-34) |
+| RG-18 | Le bénéficiaire signe pour le **montant remis**. | 🟡 |
+| RG-19 | Restitution = entrée ; remboursement de frais = sortie avec justificatif et approbation. | ✅ |
+| RG-20 | Réimpression marquée « DUPLICATA ». | 🟡 |
+| RG-21 | Aucune opération ne peut être datée d'une journée clôturée (provisoirement ou définitivement). | 🟡 |
+| RG-22 | Alerte de doublon probable. | 🟡 |
 
-### 6.4 Annulations et corrections
-
-| Code | Règle | Statut |
-|---|---|---|
-| RG-30 | Annulation = écriture inverse de même montant, liée à l'origine. | ✅ |
-| RG-31 | Motif obligatoire et utilisateur responsable enregistré. | ✅ |
-| RG-32 | Validation par un utilisateur différent du demandeur. | 🟡 |
-| RG-33 | Une opération n'est annulable qu'une fois ; une annulation n'est pas annulable. | 🟡 |
-| RG-34 | Correction = annulation + nouvelle opération, liées. | 🟡 |
-| RG-35 | L'annulation d'une opération d'une période clôturée est datée dans la période ouverte. | 🟡 |
-| RG-36 | L'annulation d'une **entrée** est soumise à RG-06 (solde non négatif). | ✅ D-04 |
-| RG-37 | Une **avance** ne peut être annulée que si aucune régularisation (justificatif, reliquat, complément) n'y est rattachée ; sinon, il faut d'abord annuler ces éléments. | 🟡 |
-
-### 6.5 Écarts et clôture
+### 6.3 Validation, plafonds et dérogations
 
 | Code | Règle | Statut |
 |---|---|---|
-| RG-40 | Le solde physique est issu d'un comptage par billetage, daté et attribué. | ✅ D-05 |
-| RG-41 | Tout écart non nul est **enregistré**, même s'il est résolu ensuite. | ✅ D-05 |
-| RG-42 | Tout écart exige une **explication** écrite. | ✅ D-05 |
-| RG-43 | **Aucune écriture de régularisation** avant validation de l'écart par un utilisateur différent de celui qui l'a constaté. | ✅ D-05 |
-| RG-44 | Si la cause est une opération oubliée ou erronée, elle est traitée par la voie normale (saisie / annulation), puis l'écart est recalculé. | 🟡 |
-| RG-45 | La régularisation aligne le théorique sur le physique (manquant −, excédent +). | ✅ D-05 |
-| RG-46 | Une clôture n'est finalisée que lorsque tous les écarts de la période sont résolus ou régularisés. | ⚠️ (Q-24) |
-| RG-47 | Une période clôturée est verrouillée ; son solde devient le solde d'ouverture suivant. | 🟡 |
-| RG-48 | Les avances ouvertes et les engagements figurent au PV de clôture sans la bloquer. | 🟡 |
-| RG-49 | La reprise depuis Excel se fait par une écriture d'ouverture unique, validée après comptage. | 🟡 |
+| RG-25 | Nul n'approuve sa propre opération, son propre écart ou sa propre dérogation. | 🟡 (Q-04) |
+| RG-26 | **Plafonds d'approbation configurables par profil et par type d'opération.** | ✅ D-12 |
+| RG-27 | Au-delà du plafond d'un profil, l'approbation remonte au niveau supérieur. | 🟡 |
+| RG-28 | Motif obligatoire pour tout rejet, retrait, refus ou dérogation. | 🟡 |
+| RG-29 | Expiration d'une approbation non exécutée après N jours. | 🟡 |
+| RG-30 | Une dérogation porte sur une seule opération, est approuvée par un profil habilité, a une durée de validité et est tracée. | ✅ D-10 / 🟡 (modalités) |
 
-### 6.6 Traçabilité et sécurité
+### 6.4 Annulations
 
 | Code | Règle | Statut |
 |---|---|---|
-| RG-50 | Toute opération conserve l'historique de ses états, décisions et modifications. | ✅ D-06 |
-| RG-51 | Toute validation (approbation, rejet, retrait, validation d'annulation, de régularisation, d'écart) est historisée avec décideur, date et commentaire. | ✅ D-06 |
-| RG-52 | Toute comptabilisation est historisée avec le n° d'écriture et le solde avant/après. | ✅ D-06 |
-| RG-53 | Toute annulation et toute régularisation (avance, écart) est historisée et reliée à son origine. | ✅ D-06 |
-| RG-54 | L'historique est en ajout seul. | ✅ D-06 |
-| RG-55 | Comptes nominatifs ; utilisateurs désactivés jamais supprimés. | 🟡 |
-| RG-56 | Pièces numérotées séquentiellement sans trou, par type et exercice. | 🟡 (Q-10) |
-| RG-57 | Un justificatif ne peut plus être retiré après comptabilisation ou validation de régularisation ; seul un ajout est permis. | 🟡 |
+| RG-31 | Annulation = écriture inverse du **montant comptabilisé**, liée à l'origine. | ✅ |
+| RG-32 | Motif et utilisateur responsable obligatoires ; validation par un tiers. | ✅ / 🟡 |
+| RG-33 | Une seule annulation par opération ; une annulation n'est pas annulable. | 🟡 |
+| RG-34 | Correction = annulation + ressaisie. | 🟡 |
+| RG-35 | L'annulation est datée du jour de sa comptabilisation. | 🟡 |
+| RG-36 | L'annulation d'une entrée est soumise à RG-06. | ✅ |
+| RG-37 | **Une avance n'est annulable que si ses régularisations sont soldées ou annulées** ; les restitutions et compléments comptabilisés doivent être annulés au préalable. | ✅ D-17 / ⚠️ Q-35 |
 
-### 6.7 Avances et régularisations (nouveau)
+### 6.5 Écarts et clôtures
 
 | Code | Règle | Statut |
 |---|---|---|
-| RG-60 | Une avance est comptabilisée une seule fois, à la remise, pour son montant total. | ✅ D-03 |
-| RG-61 | Les justificatifs d'une avance sont rattachés à celle-ci et **ne génèrent aucune écriture de caisse**. | ✅ D-03 |
-| RG-62 | Le reliquat restitué est une **restitution en caisse** (+) liée à l'avance ; il ne peut excéder le solde de l'avance. | ✅ D-02/D-03 |
-| RG-63 | Si les justificatifs dépassent l'avance, la différence ne peut être versée que par un **remboursement de frais** lié, soumis à approbation. | 🟡 (Q-26) |
-| RG-64 | Solde de l'avance = montant avancé − justificatifs acceptés − reliquats restitués + compléments versés. | ✅ |
-| RG-65 | Une avance est régularisée lorsque son solde vaut 0 et que la régularisation est validée par un approbateur. | 🟡 |
-| RG-66 | Une avance doit être régularisée dans un délai paramétrable ; au-delà elle passe *En retard* et des relances sont émises. | 🟡 (Q-25) |
-| RG-67 | La régularisation peut se faire en plusieurs dépôts. | 🟡 (Q-27) |
-| RG-68 | Un manquant non justifié et non restitué reste une avance ouverte jusqu'à décision de l'approbateur. | ✅ / ❓ traitement (Q-23) |
-| RG-69 | Les justificatifs d'avance régularisée sont imputés par catégorie de dépense pour les états « dépenses par nature ». | 🟡 |
+| RG-40 | Solde physique issu d'un comptage par billetage, daté et attribué. | ✅ |
+| RG-41 | Tout écart est enregistré, même s'il est résolu. | ✅ |
+| RG-42 | Procédure : constat → explication → investigation (si ordonnée) → décision hiérarchique. | ✅ D-15 |
+| RG-43 | Un manquant n'est jamais imputé automatiquement au caissier. | ✅ D-15 |
+| RG-44 | Aucune écriture d'écart avant décision hiérarchique validée. | ✅ |
+| RG-45 | La décision est prise par un utilisateur de niveau supérieur au constatant. | 🟡 |
+| RG-46 | Les écritures issues d'une décision sont datées du jour de comptabilisation. | ⚠️ S-13 |
+| RG-47 | Écart nouveau = écart brut − écarts reportés. | ⚠️ S-12 |
+| RG-48 | **Clôture quotidienne obligatoire** ; clôtures périodiques possibles. | ✅ D-13 |
+| RG-49 | **Clôture provisoire avec réserve autorisée ; clôture définitive bloquée tant que l'écart n'est pas traité.** | ✅ D-09 |
+| RG-50 | Les clôtures définitives suivent l'ordre chronologique. | ⚠️ S-14 |
+| RG-51 | Clôture périodique définitive seulement si toutes ses journées sont définitives. | 🟡 |
+| RG-52 | Avances ouvertes et engagements figurent au PV sans bloquer la clôture. | 🟡 |
+| RG-53 | Reprise Excel par une écriture d'ouverture validée. | 🟡 |
+
+### 6.6 Traçabilité
+
+| Code | Règle | Statut |
+|---|---|---|
+| RG-55 | Historique complet de chaque objet, en ajout seul. | ✅ |
+| RG-56 | Comptes nominatifs ; utilisateurs désactivés jamais supprimés. | 🟡 |
+| RG-57 | Numérotation sans trou par type et exercice. | 🟡 (Q-10) |
+| RG-58 | Justificatif non retirable après comptabilisation ou validation, sauf détachement tracé lors d'une annulation (RG-37). | 🟡 |
+
+### 6.7 Avances
+
+| Code | Règle | Statut |
+|---|---|---|
+| RG-60 | Avance comptabilisée une seule fois, pour le **montant remis**. | ✅ D-03 / D-16 |
+| RG-61 | Les justificatifs d'avance ne génèrent aucune écriture. | ✅ D-07 |
+| RG-62 | Reliquat = restitution liée, ≤ solde de l'avance. | ✅ |
+| RG-63 | Complément (J > A) = remboursement de frais lié, approuvé. | 🟡 (Q-26) |
+| RG-64 | Solde de l'avance = A − J − R + C − X. | ✅ / ❓ X (Q-33) |
+| RG-65 | Régularisation validée par un approbateur lorsque le solde vaut 0. | 🟡 |
+| RG-66 | **Délai de régularisation paramétrable ; alertes avant échéance ; relances après échéance.** | ✅ D-10 |
+| RG-67 | Régularisation en plusieurs dépôts. | 🟡 (Q-27) |
+| RG-68 | **Une avance non régularisée reste ouverte, peut passer en litige, ne devient jamais automatiquement une dépense.** | ✅ D-08 |
+| RG-69 | Toute retenue sur salaire est une procédure externe. | ✅ D-08 |
+| RG-70 | **Plafond d'encours par bénéficiaire.** | ✅ D-10 |
+| RG-71 | **Nouvelle avance bloquée si une avance du bénéficiaire est échue (ou en litige) et non régularisée, sauf dérogation approuvée et tracée.** | ✅ D-10 |
+| RG-72 | Contrôles d'éligibilité à la demande, à l'approbation et à la remise. | 🟡 |
+| RG-73 | Encours = soldes des avances remises non régularisées + approuvé non remis. | ⚠️ S-11 (Q-39) |
 
 ---
 
 ## 7. Modules et sous-modules
 
-| Code | Module | Sous-modules | Statut | v0.2 |
+| Code | Module | Sous-modules | v0.3 |
+|---|---|---|---|
+| M01 | Sécurité & utilisateurs | Authentification, MFA, SSO · Utilisateurs · **Profils et responsabilités** · Séparation des tâches | Modifié |
+| M02 | Paramétrage & référentiels | Entreprise · Caisse (FCFA, ouverture) · **Billetage FCFA** · Catégories · Tiers · **Matrice des plafonds par profil** · **Délais (expiration, régularisation, relances, escalade)** · **Plafonds d'encours** · Numérotation · Périodes · Modèles d'impression | Modifié |
+| M03 | Approvisionnements | Saisie · Réception (montant reçu) · Pièce | — |
+| M04 | Dépenses justifiées | Saisie · Justificatifs · Imputation · Doublons | — |
+| M05 | Autorisations de sortie | Demande (catégorie) · Approbation · Impression · **Remise (montant remis, motif)** · Expiration · Vérification | Modifié |
+| M06 | Restitutions & remboursements de frais | M06a Restitutions · M06b Remboursements de frais (**remise partielle**) | Modifié |
+| M07 | Validation (transverse) | Moteur d'états · **Plafonds par profil** · Files d'approbation · Délégation · **Dérogations** | Modifié |
+| M08 | Journal & solde (noyau) | Comptabilisation · Catalogue des écritures · Journal · Solde · **Solde ≥ 0 absolu** · **Dates événement / comptabilisation** · Chaînage | Modifié |
+| M09 | Annulations | Demande · Validation · Contre-passation · Correction · **Pré-contrôle des avances** | Modifié |
+| M10 | Clôtures & écarts | Comptage · **Écarts (constat, explication, investigation, décision)** · **Écarts reportés** · **Clôture quotidienne / périodique** · **Provisoire / définitive** · PV | Modifié |
+| M11 | Gestion documentaire | Stockage · Empreinte · Visionneuse · PDF · Duplicatas | — |
+| M12 | Rapports & exports | Journal · Brouillard · Flux de caisse · Dépenses par nature · Avances (en cours, échues, **litiges**) · **Encours par bénéficiaire** · **Dérogations** · **Remises partielles** · Écarts et **investigations** · **Clôtures provisoires** · Annulations · PDF/Excel | Modifié |
+| M13 | Tableau de bord | Solde · Engagements · Solde disponible après engagements · Avances échues / en litige · **Clôtures provisoires en attente** · Écarts en cours · Actions à faire | Modifié |
+| M14 | Historique & audit | Ligne de vie · Actions · Connexions · Export | — |
+| M15 | Notifications | **Alertes avant échéance · Relances · Escalade** · Approbations · Écarts · Clôtures | Modifié |
+| M16 | Administration technique | Sauvegardes · Supervision · Reprise Excel | — |
+| M17 | Avances & régularisations | Registre · Dépôts · Reliquat (via M06a) · Complément (via M06b) · Solde de l'avance · **Échéance, litige** · **Encours et plafond** · **Contrôle d'éligibilité** · **Régularisation externe (Q-33)** | Modifié |
+| ~~M18~~ | ~~Avances sur salaire~~ | Hors périmètre (D-14) | Exclu |
+
+### 7.1 Catalogue des écritures (M08)
+
+| Code | Type | Sens | Origine | Montant |
 |---|---|---|---|---|
-| **M01** | Sécurité & utilisateurs | Authentification (MFA, SSO optionnel) · Utilisateurs · Rôles et permissions · Séparation des tâches · Sessions | ✅ | — |
-| **M02** | Paramétrage & référentiels | Entreprise · Caisse (devise, ouverture) · Catégories de dépenses · Tiers · Plafonds · **Délais (expiration, régularisation)** · **Contrôle du solde négatif** · Numérotation · Périodes · Modèles d'impression | 🟡 | Modifié |
-| **M03** | Approvisionnements | Saisie · Réception effective · Pièce de provenance | ✅ | — |
-| **M04** | Dépenses justifiées | Saisie · Pièces jointes · Imputation · Doublons | ✅ | — |
-| **M05** | Autorisations de sortie | Demande avec **catégorie (définitive / avance)** · Approbation · Impression PDF (n°, QR code, signatures) · Remise et signature · Expiration · Vérification | ✅ | Modifié |
-| **M06** | **Restitutions & remboursements de frais** | **M06a Restitutions en caisse** (entrée, reçu PDF, lien facultatif/obligatoire) · **M06b Remboursements de frais** (sortie, justificatif, approbation) | ✅ | Modifié |
-| **M07** | Circuit de validation (transverse) | Moteur d'états · Plafonds · Files « à approuver » · Délégation · Circuits : opérations, annulations, **régularisations d'avances**, **écarts** | ✅ | Modifié |
-| **M08** | Journal & solde (noyau) | Moteur de comptabilisation · **Catalogue des types d'écritures** · Journal · Solde théorique · **Contrôle solde ≥ 0** · Chaînage · Contrôle d'intégrité | ✅ | Modifié |
-| **M09** | Annulations & corrections | Demande · Validation · Contre-passation · Correction · **Annulation en cascade contrôlée (avances)** · Rapport | ✅ | Modifié |
-| **M10** | Clôture & rapprochement | Comptage par billetage · Solde physique · **Écarts de caisse (cycle complet)** · Clôture et verrouillage · PV PDF · Passation | ✅ | Modifié |
-| **M11** | Gestion documentaire (transverse) | Import et stockage · Empreinte · Visionneuse · Génération PDF · Duplicatas | 🟡 | — |
-| **M12** | Rapports & exports | Journal · Brouillard · **Flux de caisse** · **Dépenses par nature** · **Avances en cours et ancienneté** · **Régularisations** · Autorisations en cours · **Écarts** · Annulations · **Restitutions / remboursements de frais** · PDF/Excel · Export comptable | ✅ | Modifié |
-| **M13** | Tableau de bord | **Solde théorique** · Entrées/sorties · **Engagements** · **Solde disponible après engagements** · **Avances en cours / en retard** · **Écarts en attente** · Actions en attente · Alertes | ✅ | Modifié |
-| **M14** | Historique & piste d'audit (transverse) | **Ligne de vie par objet** · Journal des actions · Connexions · Export | ✅ | Modifié |
-| **M15** | Notifications | Alertes · Courriels (approbations, **relances d'avances**, écarts, clôture) | 🟡 | Modifié |
-| **M16** | Administration technique | Sauvegardes · Supervision · Reprise Excel | 🟡 | — |
-| **M17** | **Avances & régularisations** | Registre des avances ouvertes · Dépôt de justificatifs · Reliquat (via M06a) · Complément (via M06b) · Calcul du solde de l'avance · Validation de la régularisation · Retards et relances · Litiges | ✅ | **Nouveau** |
+| OUV | Ouverture | + | M16 | Comptage initial |
+| APP | Approvisionnement | + | M03 | Reçu |
+| DEP | Dépense justifiée | − | M04 | Remis |
+| SOD | Sortie définitive | − | M05 | **Remis** |
+| AVA | Avance | − | M05 | **Remis** |
+| RES | Restitution (dont reliquat) | + | M06a | Reçu |
+| RBF | Remboursement de frais (dont complément) | − | M06b | **Remis** |
+| ECM | Écart — manquant | − | M10 | Décidé |
+| ECE | Écart — excédent | + | M10 | Décidé |
+| ANN | Contre-passation | Inverse | M09 | Montant comptabilisé de l'origine |
 
-### 7.1 Catalogue des types d'écritures (M08)
-
-| Code | Type d'écriture | Sens | Origine | Déclencheur |
-|---|---|---|---|---|
-| OUV | Ouverture (reprise) | + | M16 | Validation de la reprise |
-| APP | Approvisionnement | + | M03 | Réception effective |
-| DEP | Dépense justifiée | − | M04 | Remise effective |
-| SOD | Sortie définitive | − | M05 | Remise effective |
-| AVA | Avance | − | M05 / M17 | Remise effective |
-| RES | Restitution en caisse (dont reliquat d'avance) | + | M06a | Réception effective |
-| RBF | Remboursement de frais (dont complément d'avance) | − | M06b | Remise effective |
-| ECM | Écart — manquant | − | M10 | Validation de l'écart |
-| ECE | Écart — excédent | + | M10 | Validation de l'écart |
-| ANN | Contre-passation | Inverse de l'origine | M09 | Validation de l'annulation |
-
-**N'écrivent jamais au journal** : approbation, rejet, expiration, impression, rattachement de justificatif, régularisation documentaire d'avance, constat ou analyse d'écart, comptage.
+**N'écrivent jamais au journal** ✅ : approbation, rejet, retrait, expiration, libération du non-remis, impression, justificatif, dépôt documentaire, échéance, relance, litige, dérogation, régularisation externe, comptage, constat, explication, investigation, décision (seule son exécution écrit), clôture.
 
 ---
 
 ## 8. Dépendances entre modules
 
-### 8.1 Graphe
-
 ```mermaid
 flowchart BT
-  M01[M01 Sécurité]
-  M14[M14 Historique & audit]
-  M02[M02 Paramétrage]
-  M11[M11 Documents]
-  M08[M08 Journal & solde]
-  M07[M07 Validation]
-  M03[M03 Approvisionnements]
-  M04[M04 Dépenses]
-  M05[M05 Autorisations]
-  M06[M06 Restitutions & remb. de frais]
-  M17[M17 Avances & régularisations]
-  M09[M09 Annulations]
-  M10[M10 Clôture & écarts]
-  M12[M12 Rapports]
-  M13[M13 Tableau de bord]
-  M15[M15 Notifications]
+  M01["M01 Sécurité"]
+  M14["M14 Historique"]
+  M02["M02 Paramétrage"]
+  M11["M11 Documents"]
+  M08["M08 Journal"]
+  M07["M07 Validation & dérogations"]
+  M03["M03 Approvisionnements"]
+  M04["M04 Dépenses"]
+  M05["M05 Autorisations"]
+  M06["M06 Restitutions & remb."]
+  M17["M17 Avances"]
+  M09["M09 Annulations"]
+  M10["M10 Clôtures & écarts"]
+  M12["M12 Rapports"]
+  M13["M13 Tableau de bord"]
+  M15["M15 Notifications"]
 
   M14 --> M01
   M02 --> M01
@@ -663,145 +707,232 @@ flowchart BT
   M11 --> M01
   M03 --> M07 & M08
   M04 --> M07 & M08 & M11
-  M05 --> M07 & M08 & M11
+  M05 --> M07 & M08 & M11 & M17
   M06 --> M07 & M08 & M11
-  M17 --> M05 & M06 & M07 & M11
-  M09 --> M07 & M08
+  M17 --> M06 & M07 & M11
+  M09 --> M07 & M08 & M17
   M10 --> M07 & M08 & M11
   M12 --> M08 & M10 & M17
-  M13 --> M08 & M07 & M17 & M10
+  M13 --> M08 & M07 & M10 & M17
   M15 --> M07 & M10 & M17
 ```
 
 *(La flèche signifie « dépend de ».)*
 
-### 8.2 Lecture
+**Changements v0.3** :
 
-| Niveau | Modules | Commentaire |
-|---|---|---|
-| Fondations | M01, M14, M02 | Identité, traçabilité, paramétrage |
-| Noyau | M08, M07, M11 | Seul M08 écrit au journal ; M07 et M11 sont des services partagés |
-| Opérations | M03, M04, M05, M06, M09 | Chacun demande sa comptabilisation à M08 |
-| Suivi | **M17** | Orchestre M05 (avance), M06a (reliquat) et M06b (complément) sans écrire lui-même au journal |
-| Contrôle | M10 | Comptage, écarts, verrouillage des périodes |
-| Restitution | M12, M13, M15 | Lecture seule |
+- **M05 → M17** : M05 interroge M17 pour le contrôle d'éligibilité d'une avance (échéance, encours, dérogation).
+- **M09 → M17** : M09 interroge M17 avant d'annuler une avance.
+- M17 ne dépend plus directement de M05, pour éviter une dépendance circulaire : il reçoit l'avance par un **événement « avance remise »** émis par M08/M05.
 
-### 8.3 Règles d'architecture structurantes
+### 8.1 Règles d'architecture structurantes
 
-1. **Seul M08** écrit dans le journal et calcule le solde ; il applique en une seule transaction : unicité, solde ≥ 0, période ouverte.
-2. **M17 n'écrit jamais au journal** : il crée des restitutions (M06a) ou des remboursements de frais (M06b) liés à l'avance, qui suivent leur propre circuit.
-3. **M10 n'écrit au journal qu'après validation** d'un écart, via M08.
-4. **M14 reçoit tous les événements** de tous les modules.
+1. **Seul M08** écrit au journal et calcule le solde ; il applique unicité, montant réel, solde ≥ 0 absolu et interdiction de dater dans une journée close.
+2. **M17 n'écrit jamais** au journal ; il crée des opérations M06a/M06b liées.
+3. **M10 n'écrit** qu'en exécution d'une décision hiérarchique, via M08.
+4. **M07 porte toutes les décisions** (approbations, dérogations, décisions d'écart) ; aucune décision n'écrit directement au journal.
+5. **M14 reçoit tous les événements.**
 
-### 8.4 Ordre de réalisation suggéré 🟡
+### 8.2 Ordre de réalisation 🟡
 
-| Lot | Contenu | Résultat |
-|---|---|---|
-| Lot 0 | M01, M14, M02 (minimal), M16 (sauvegardes) | Socle sécurisé |
-| Lot 1 | M08, M03, M04, M11 | Approvisionner, dépenser, solde fiable et jamais négatif |
-| Lot 2 | M07, M05 (sorties définitives) | Approbation distincte de la remise ; autorisations imprimables |
-| Lot 3 | M05 (avances), **M17**, M06a, M06b, M09 | Avances et régularisations, restitutions, remboursements de frais, annulations |
-| Lot 4 | M10 (comptage, **écarts**, clôture) | Rapprochement et verrouillage |
-| Lot 5 | M12, M13, M15 | Rapports, tableau de bord, notifications |
-| Lot 6 | Reprise Excel, recette, formation, mise en production | Bascule |
+| Lot | Contenu |
+|---|---|
+| 0 | M01, M14, M02 minimal (profils, plafonds), M16 sauvegardes |
+| 1 | M08, M03, M04, M11 — solde fiable et jamais négatif |
+| 2 | M07 (plafonds par profil), M05 sorties définitives avec remise partielle |
+| 3 | M05 avances, M17 (échéance, encours, blocage, dérogations, litige), M06a, M06b, M09 |
+| 4 | M10 (clôture quotidienne, écarts et investigation, provisoire/définitive, périodique) |
+| 5 | M12, M13, M15 (relances, escalades) |
+| 6 | Reprise Excel, recette, formation, mise en production |
 
 ---
 
-## 9. Synthèse : confirmé / à valider
+## 9. Vérification de cohérence M05 · M06 · M08 · M10 · M17
 
-### 9.1 Confirmé ✅
+### 9.1 Responsabilités et frontières
 
-Toutes les fonctionnalités du cahier des charges initial, plus :
+| Module | Possède | Écrit au journal ? | Ne fait jamais |
+|---|---|---|---|
+| **M05** | La demande, l'approbation, la catégorie, la remise (montant remis) d'une autorisation | Oui, via M08 : SOD, AVA | Suivre la régularisation ; décider de l'éligibilité seul |
+| **M06** | Restitutions (M06a) et remboursements de frais (M06b), liés ou non à une avance | Oui, via M08 : RES, RBF | Calculer le solde d'une avance |
+| **M08** | Le journal, le solde, les contrôles financiers | **Seul** module qui écrit | Connaître les règles métier des avances ou des écarts |
+| **M10** | Comptages, écarts, investigations, décisions, clôtures | Oui, via M08 : ECM, ECE (après décision) | Recaler le solde sans décision ; dater dans une journée close |
+| **M17** | Le cycle de l'avance, son solde, l'encours, l'éligibilité, l'échéance, le litige | **Non** | Créer une écriture ; convertir une avance en dépense |
 
-- Journal inaltérable, comptabilisation unique, annulation par écriture inverse.
-- Approbation ≠ comptabilisation ; seule la remise/réception effective impacte le solde (D-01).
-- Restitution en caisse (entrée) ≠ remboursement de frais (sortie) (D-02).
-- Autorisations de sortie : définitive ou avance à régulariser, comptabilisées une seule fois (D-03).
-- Solde négatif interdit par défaut (D-04).
-- Solde théorique ≠ solde physique ; écart enregistré, expliqué, validé avant régularisation (D-05).
-- Historique complet des opérations, validations, comptabilisations, annulations et régularisations (D-06).
+### 9.2 Matrice des interactions
 
-### 9.2 Décisions signalées ⚠️ (à confirmer)
-
-| # | Décision | Réf. |
+| De → vers | Interaction | Contrôle de cohérence |
 |---|---|---|
-| S-01 | Un auteur ne peut pas approuver sa propre opération ; un constatant ne peut pas valider son propre écart | 2.3 |
-| S-02 | L'autorisation de sortie **est** l'opération de sortie | 3.3 |
-| S-03 | Correction = annulation + ressaisie | RG-34 |
-| S-04 | Montant remis = montant approuvé | RG-17 |
-| S-05 | Les justificatifs d'avance n'écrivent jamais au journal ; seuls reliquat et complément le font | 3.5.3 |
-| S-06 | La catégorie d'une autorisation est figée à la remise | RG-15 |
-| S-07 | Clôture non finalisable tant qu'un écart de la période n'est pas traité | RG-46 |
-| S-08 | Les avances ouvertes ne bloquent pas la clôture | RG-48 |
-| S-09 | Application web, monolithe modulaire, pile React / NestJS / PostgreSQL | 4 |
+| M05 → M17 | « Ce bénéficiaire est-il éligible à une avance de X ? » (demande, approbation, remise) | Réponse : éligible / bloqué (motif) / éligible par dérogation n° Y |
+| M05 → M08 | « Comptabiliser la remise de l'autorisation n° Z pour un montant M » | M08 vérifie : M ≤ approuvé, solde − M ≥ 0, unicité, journée ouverte |
+| M08 → M17 | Événement « avance n° Z remise pour M » | M17 ouvre l'avance avec **A = M** (montant remis) |
+| M17 → M06a | Création d'une restitution liée (reliquat R) | M17 vérifie R ≤ solde de l'avance **avant** ; M08 comptabilise à la réception |
+| M17 → M06b | Création d'un complément lié (C) | Approbation via M07 ; M08 vérifie le solde ≥ 0 |
+| M06 → M08 | Comptabilisation RES / RBF | Idem M05 → M08 |
+| M08 → M17 | Événement « restitution / complément comptabilisé ou annulé » | M17 recalcule le solde de l'avance |
+| M09 → M17 | « L'avance n° Z est-elle annulable ? » | Non si RES/RBF lié non annulé, justificatif rattaché ou dépôt en attente |
+| M09 → M08 | Contre-passation | Montant = montant comptabilisé de l'origine ; RG-06 si l'annulation porte sur une entrée |
+| M10 → M08 | Lecture du solde théorique à l'instant de la clôture | Instantané cohérent (lecture transactionnelle) |
+| M10 → M07 → M08 | Décision d'écart puis écriture ECM/ECE | Aucune écriture sans décision ; datée du jour |
+| M10 ← M17 | Liste des avances ouvertes, échues, en litige, pour le PV | Lecture seule ; aucun blocage de clôture |
 
-### 9.3 Propositions à valider 🟡
+### 9.3 Scénarios de contrôle (de bout en bout)
 
-Plafonds multi-niveaux · avertissement de solde insuffisant à l'approbation · expiration des approbations · QR code de vérification · chaînage d'empreintes · numérotation sans trou · notifications par courriel · conception prête pour le multi-caisse · nomenclature « Restitution en caisse » / « Remboursement de frais ».
+| # | Scénario | Écritures au journal | Solde avance | Verdict |
+|---|---|---|---|---|
+| S1 | Avance approuvée 100 000, remise 80 000, justificatifs 70 000, reliquat 10 000 | AVA −80 000 ; RES +10 000 | 80 000 − 70 000 − 10 000 = **0** | ✅ Net caisse −70 000 = dépenses justifiées ; non-remis 20 000 jamais comptabilisé |
+| S2 | Avance remise 80 000, justificatifs 95 000 | AVA −80 000 ; RBF −15 000 (approuvé) | 80 000 − 95 000 + 15 000 = **0** | ✅ Net caisse −95 000 = justificatifs |
+| S3 | Avance remise 80 000, justificatifs 50 000, rien d'autre, délai dépassé | AVA −80 000 | **30 000** → Échue → En litige | ✅ Aucune conversion automatique ; nouvelle avance bloquée sauf dérogation |
+| S4 | Annulation de l'avance de S1 | Refusée tant que RES +10 000 n'est pas annulée et que les justificatifs ne sont pas détachés | — | ✅ Évite une majoration fictive du solde de 10 000 |
+| S5 | Avance enregistrée comme remise par erreur (fonds jamais sortis) | AVA −80 000 ; ANN +80 000 | Annulée | ✅ Cas légitime d'annulation |
+| S6 | Solde 60 000 ; autorisation approuvée 100 000 | Remise totale refusée ; remise partielle possible ≤ 60 000 | — | ✅ Solde jamais négatif |
+| S7 | Comptage J : manquant 5 000 ; clôture provisoire ; comptage J+1 : manquant total 5 000 | Aucune (J) ; aucune (J+1) | — | ✅ Écart nouveau J+1 = 5 000 − 5 000 reportés = 0 ; J+1 clôturable définitivement **après** J (S-14) |
+| S8 | Décision sur S7 : perte de caisse | ECM −5 000, daté du jour de la décision | — | ✅ J et J+1 passent en définitive ; aucune écriture rétro-datée |
+| S9 | Décision sur S7 : opération oubliée de 5 000 retrouvée | DEP −5 000 (date de comptabilisation = jour ; date de l'événement = J) | — | ✅ Écart *Résolu sans écriture d'écart* |
+| S10 | Annulation d'un approvisionnement de 50 000 alors que le solde vaut 30 000 | Refusée | — | ✅ RG-06 / RG-36 ; nécessite un approvisionnement préalable |
+
+### 9.4 Incohérences détectées et résolutions
+
+| # | Point | Risque | Résolution | Statut |
+|---|---|---|---|---|
+| C-01 | Remise partielle vs comptabilisation unique | Plusieurs remises = plusieurs écritures pour une opération | Une seule remise par opération ; le non-remis est libéré | ⚠️ S-10 (Q-34) |
+| C-02 | Base de calcul de l'avance | Régularisation calculée sur 100 000 au lieu de 80 000 | **A = montant remis** | ✅ |
+| C-03 | Encours : approuvé ou remis ? | Contournement du plafond par plusieurs demandes approuvées non remises | Encours inclut l'approuvé non remis | ⚠️ S-11 (Q-39) |
+| C-04 | Éligibilité vérifiée une seule fois | Une avance devient échue entre l'approbation et la remise | Contrôle à la demande, à l'approbation **et à la remise** | ✅ |
+| C-05 | Annulation d'une avance avec reliquat comptabilisé | Solde théorique majoré de R | Annulation préalable des RES/RBF liés | ⚠️ Q-35 |
+| C-06 | Clôture provisoire et écarts répétés | Le même écart serait recompté chaque jour | Notion d'**écart reporté** | ⚠️ S-12 |
+| C-07 | Régularisation d'un écart d'une journée provisoirement close | Rétro-datation, soldes d'ouverture modifiés en cascade | Écriture datée du jour de la décision, liée à l'écart | ⚠️ S-13 |
+| C-08 | Ordre des clôtures définitives | J+1 définitif alors que J est en réserve | Ordre chronologique imposé | ⚠️ S-14 |
+| C-09 | Dépendance circulaire M05 ↔ M17 | Couplage fort | M17 alimenté par événement ; M05 interroge M17 pour l'éligibilité | ✅ |
+| C-10 | Retenue sur salaire externe | Avance jamais soldable dans le logiciel | Régularisation externe (X) documentée, sans écriture | ❓ Q-33 |
+| C-11 | Solde négatif « par défaut » (v0.2) vs « absolu » (v0.3) | Paramètre résiduel dangereux | Paramètre supprimé de M02 ; aucune dérogation dans M07 | ✅ |
+| C-12 | Écart excédent et décision | Excédent conservé sans écriture | Même cycle que le manquant ; ECE après décision | ✅ |
+
+**Conclusion** : avec les résolutions ci-dessus, les cinq modules respectent la règle d'or, la comptabilisation unique et l'interdiction absolue du solde négatif. Six points dépendent d'une confirmation de votre part (S-10 à S-14, Q-33, Q-35).
 
 ---
 
-## 10. Questions ouvertes
+## 10. Tableau récapitulatif des décisions
 
-### 10.1 Questions résolues en v0.2
+### 10.1 Décisions confirmées ✅
 
-| # | Question | Résolution |
+| # | Décision | Origine |
 |---|---|---|
-| Q-01 | Sens de « validée » | ✅ D-01 |
-| Q-02 | Définition du remboursement | ✅ D-02 |
-| Q-03 | Autorisation : dépense ou avance | ✅ D-03 |
-| Q-06 | Solde négatif | ✅ D-04 (principe) — reste Q-28 |
-| Q-08 | Traitement des écarts | ✅ D-05 (principe) — restent Q-24, Q-29, Q-30 |
+| D-00a | Une seule caisse interne ; ni POS, ni facturation, ni encaissement des ventes | Cahier des charges |
+| D-00b | Toute opération comptabilisée impacte automatiquement le solde | Cahier des charges |
+| D-00c | Aucune opération validée n'est supprimée ; annulation par écriture inverse avec motif et utilisateur | Cahier des charges |
+| D-00d | Autorisation de sortie générée, imprimable, intégrée au journal, comptabilisée une seule fois | Cahier des charges |
+| D-00e | Journal inaltérable, comptabilisation unique, écritures inverses | Validation v0.1 |
+| D-01 | Approbation ≠ comptabilisation ; seule la remise/réception effective impacte le solde | v0.2 |
+| D-02 | Restitution en caisse (entrée) ≠ remboursement de frais (sortie) | v0.2 |
+| D-03 | Autorisation définitive ou avance à régulariser, comptabilisée une seule fois | v0.2 |
+| D-04 | Solde négatif interdit | v0.2 |
+| D-05 | Théorique ≠ physique ; écart enregistré, expliqué, validé avant régularisation | v0.2 |
+| D-06 | Historique complet | v0.2 |
+| D-07 | **Règle d'or** : journal = mouvements réels d'espèces uniquement | v0.3 |
+| D-08 | Avance non régularisée : reste ouverte, litige possible, jamais convertie automatiquement ; retenue sur salaire externe | v0.3 (Q-23) |
+| D-09 | Clôture provisoire avec réserve ; définitive bloquée tant que l'écart n'est pas traité | v0.3 (Q-24) |
+| D-10 | Délai paramétrable, alertes, relances, plafond d'encours, blocage si avance échue sauf dérogation tracée | v0.3 (Q-25) |
+| D-11 | Interdiction **absolue** du solde négatif | v0.3 (Q-28) |
+| D-12 | Plafonds d'approbation configurables par profil et responsabilité | v0.3 (Q-05) |
+| D-13 | Clôture quotidienne et clôtures périodiques | v0.3 (Q-07) |
+| D-14 | Avances sur salaire hors périmètre initial | v0.3 (Q-32) |
+| D-15 | Écart négatif ≠ dette du caissier ; constat, explication, investigation, décision hiérarchique | v0.3 (Q-30) |
+| D-16 | Remise partielle : seul le montant remis est comptabilisé | v0.3 |
+| D-17 | Annulation d'avance subordonnée à ses régularisations | v0.3 |
 
-### 10.2 Nouvelles questions issues des orientations v0.2
+### 10.2 Propositions conservées (à confirmer)
+
+| # | Proposition | Réf. | Nature |
+|---|---|---|---|
+| S-01 | Nul n'approuve sa propre opération, son écart ou sa dérogation | § 2.2 | ⚠️ |
+| S-02 | L'autorisation **est** l'opération de sortie | § 3.4 | ⚠️ |
+| S-03 | Correction = annulation + ressaisie | RG-34 | ⚠️ |
+| S-06 | Catégorie de l'autorisation figée à la remise | RG-14 | ⚠️ |
+| S-08 | Avances ouvertes et engagements ne bloquent pas la clôture | RG-52 | ⚠️ |
+| S-09 | Application web, monolithe modulaire, React / NestJS / PostgreSQL | § 4 | ⚠️ |
+| S-10 | Une seule remise par opération ; non-remis libéré | § 3.3 | ⚠️ nouveau |
+| S-11 | Encours = avances remises non soldées + approuvé non remis | § 3.6.4 | ⚠️ nouveau |
+| S-12 | Écart reporté / écart nouveau | § 3.7.1 | ⚠️ nouveau |
+| S-13 | Écritures issues d'un écart datées du jour de la décision | § 3.7.3 | ⚠️ nouveau |
+| S-14 | Clôtures définitives dans l'ordre chronologique | § 3.8.3 | ⚠️ nouveau |
+| S-15 | Clôture quotidienne sans écart directement définitive | § 3.8.3 | ⚠️ nouveau |
+| P-01 | Avertissement de solde insuffisant à l'approbation | RG-09 | 🟡 |
+| P-02 | Expiration des approbations non exécutées | RG-29 | 🟡 |
+| P-03 | Motif obligatoire pour une remise partielle | RG-16 | 🟡 |
+| P-04 | Signature du bénéficiaire sur le montant remis | RG-18 | 🟡 |
+| P-05 | Dérogation : portée unique, durée limitée | § 3.9 | 🟡 |
+| P-06 | Contrôle d'éligibilité à trois moments | RG-72 | 🟡 |
+| P-07 | Décision d'écart par un niveau supérieur au constatant | RG-45 | 🟡 |
+| P-08 | QR code de vérification, mention DUPLICATA | M05, RG-20 | 🟡 |
+| P-09 | Chaînage par empreinte du journal | § 4.3 | 🟡 |
+| P-10 | Numérotation sans trou | RG-57 | 🟡 |
+| P-11 | Notifications par courriel, escalade | M15 | 🟡 |
+| P-12 | Nomenclature « Restitution en caisse » / « Remboursement de frais » | § 3.5 | 🟡 |
+| P-13 | Montants en FCFA entiers | RG-07 | 🟡 |
+| P-14 | Architecture préparée au multi-caisse, sans l'exposer | § 1.5 | 🟡 |
+
+### 10.3 Questions encore ouvertes
+
+Voir § 11.
+
+---
+
+## 11. Questions encore ouvertes
+
+### 11.1 Questions résolues en v0.3
+
+Q-05 (D-12) · Q-07 (D-13) · Q-23 (D-08) · Q-24 (D-09) · Q-25 (D-10) · Q-28 (D-11) · Q-30 (D-15) · Q-32 (D-14) · Q-19 (D-16, sauf Q-34).
+
+### 11.2 Questions prioritaires (nouvelles en v0.3)
 
 | # | Question | Enjeu | Options |
 |---|---|---|---|
-| **Q-23** | **Avance — manquant** : que faire si justificatifs + reliquat < avance et que le bénéficiaire ne rend rien ? | Fonds sortis sans justification ; responsabilité du bénéficiaire | (a) Reste en litige jusqu'à recouvrement · (b) Conversion en sortie définitive sur décision d'un approbateur de niveau supérieur · (c) Retenue sur salaire gérée **hors caisse**, avec mention dans le logiciel · (d) combinaison |
-| **Q-24** | **Écart et clôture** : la clôture doit-elle attendre le traitement de l'écart (proposé), ou être possible « avec réserve », l'écart étant régularisé dans la période suivante ? | Délai de clôture vs. exactitude de la période | (a) **Proposé** : attente · (b) Clôture avec réserve |
-| **Q-25** | **Avances — délais et limites** : délai de régularisation ? Blocage de toute nouvelle avance si le bénéficiaire a une avance en retard ? Plafond d'encours par bénéficiaire ? | Risque d'avances cumulées | Délai en jours · blocage oui/non · plafond |
-| **Q-26** | **Avance — dépassement** : si les justificatifs dépassent l'avance, la caisse rembourse-t-elle la différence (proposé, via remboursement de frais approuvé) ? | Sortie supplémentaire | Oui avec approbation · Non (traitement hors caisse) |
-| **Q-27** | **Régularisation partielle** : plusieurs dépôts successifs autorisés (proposé) ou régularisation en une seule fois ? | Ergonomie, missions longues | Plusieurs dépôts · Un seul |
-| **Q-28** | **Solde négatif « par défaut »** : faut-il prévoir une **dérogation** exceptionnelle (qui, plafond, traçage) ou une **interdiction absolue** ? | « Par défaut » suggère un paramètre ; une caisse physique ne peut pas réellement être négative | (a) **Recommandé** : interdiction absolue · (b) Dérogation par la direction, tracée |
-| **Q-29** | **Écarts — seuil de tolérance** : un écart inférieur à un montant donné suit-il un circuit simplifié ? | Charge de validation pour les écarts de quelques unités | Seuil + circuit simplifié · Pas de seuil |
-| **Q-30** | **Manquant de caisse — responsabilité** : le caissier est-il redevable d'un manquant (retenue, régularisation par restitution) ? | Règles RH et responsabilité financière | Écriture de charge · Restitution exigée du caissier · Décision au cas par cas |
-| **Q-31** | **Remboursement de frais** : justificatif externe toujours obligatoire ? Délai maximal entre la dépense et la demande ? | Contrôle des demandes tardives | Obligatoire + délai · Dérogation via autorisation |
-| **Q-32** | **Avances sur salaire / prêts aux salariés** : sont-ils versés par la caisse ? Si oui, ce serait une 3ᵉ catégorie de sortie (récupérable sur paie, hors justificatifs). | Périmètre des autorisations | Hors périmètre · 3ᵉ catégorie |
-| **Q-19** | Montant remis différent du montant approuvé (ex. avance remise partiellement) : interdit (proposé) ou autorisé à la baisse ? | Souplesse vs. contrôle | Interdit · Autorisé à la baisse avec motif |
-| **Q-20** | Approvisionnement : approbation préalable ou simple double confirmation de réception ? | Lourdeur du circuit | Double confirmation (proposé) |
-| **Q-21** | Validez-vous la nomenclature « Restitution en caisse » / « Remboursement de frais » ? | Clarté des écrans et des états | Oui · Autre libellé |
-| **Q-22** | Une restitution non liée à une avance doit-elle obligatoirement référencer une opération antérieure ? | Entrées « orphelines » | Référence obligatoire · Motif libre |
+| **Q-33** | **Fin d'une avance en litige** : si une retenue sur salaire ou un recouvrement externe a lieu, comment l'acter dans le logiciel ? | Sans réponse, une avance en litige ne pourrait jamais être soldée | (a) **Proposé** : « régularisation externe » documentée (pièce RH/paie), validée par un approbateur, **sans écriture de caisse** · (b) L'avance reste ouverte à vie · (c) Autre |
+| **Q-34** | **Non-remis** : libéré définitivement (proposé), ou remises successives possibles jusqu'au montant approuvé ? | Comptabilisation unique et simplicité | (a) Une remise, non-remis libéré · (b) Remises multiples, chacune étant une écriture distincte |
+| **Q-35** | **Annulation d'une avance** : « régularisations soldées » signifie-t-il qu'une avance **entièrement régularisée** reste annulable ? | Si oui avec reliquat comptabilisé, le solde serait faussé (§ 3.6.6) | (a) **Proposé** : restitutions et compléments liés annulés d'abord · (b) Autre lecture |
+| **Q-36** | **Dérogations** : quels profils peuvent les approuver ? Le dépassement du plafond d'encours est-il aussi dérogeable ? | Habilitations | Profils à désigner · oui/non |
+| **Q-37** | **Clôture quotidienne** : obligatoire aussi les jours sans mouvement (week-end, fériés) ? Délai maximal pour clôturer ? | Charge du caissier | Jours ouvrés seulement · tous les jours |
+| **Q-38** | **Clôture périodique** : exige-t-elle un comptage propre, ou consolide-t-elle les clôtures quotidiennes ? Quelles périodicités (mensuelle, trimestrielle, annuelle) ? | Contenu du PV périodique | Consolidation (proposé) + comptage facultatif |
+| **Q-39** | **Encours** : inclure les montants approuvés non encore remis (proposé) ? | Contournement du plafond | Oui · Non |
+| **Q-40** | **Décisions possibles sur un écart** : la liste du § 3.7.3 vous convient-elle ? Qui peut ordonner une investigation et qui décide ? | Procédure D-15 | À compléter |
+| **Q-41** | **Remise partielle d'une dépense justifiée** (facture de 100 000 payée 80 000) : autorisée ? Le solde de la facture est-il suivi ? | Paiements fractionnés | Interdite · Autorisée sans suivi · Autorisée avec suivi |
 
-### 10.3 Questions toujours ouvertes de la v0.1
+### 11.3 Autres questions ouvertes
 
 | # | Question |
 |---|---|
 | Q-04 | Séparation des tâches applicable chez vous ? Le gérant peut-il saisir et approuver ? |
-| Q-05 | Niveaux et plafonds d'approbation ; les bénéficiaires ont-ils un compte ? |
-| Q-07 | Fréquence de clôture |
 | Q-09 | Une seule caisse définitivement, ou évolution multi-caisse possible ? |
 | Q-10 | Format de numérotation ; attribution à la soumission ou à la comptabilisation |
-| Q-11 | Lien avec la comptabilité générale |
+| Q-11 | Lien avec la comptabilité générale (ex. compte 571 « Caisse » du SYSCOHADA) |
 | Q-12 | Hébergement : sur site ou cloud |
-| Q-13 | Devise et décimales |
-| Q-14 | Cadre légal et comptable ; durée de conservation |
-| Q-15 | Passation de caisse |
+| Q-13 | FCFA **XOF** (UEMOA) ou **XAF** (CEMAC) ? Confirmez l'absence de décimales et les valeurs faciales à compter |
+| Q-14 | Cadre légal (OHADA / SYSCOHADA ?) et durée de conservation des pièces |
+| Q-15 | Passation de caisse lors d'un changement de caissier |
 | Q-16 | Volumes et nombre d'utilisateurs |
-| Q-17 | Langues ; mentions obligatoires sur les pièces |
+| Q-17 | Langues ; mentions obligatoires sur les pièces imprimées |
 | Q-18 | Numérisation obligatoire des justificatifs |
+| Q-20 | Approvisionnement : double confirmation de réception sans approbation préalable ? |
+| Q-21 | Nomenclature « Restitution en caisse » / « Remboursement de frais » validée ? |
+| Q-22 | Une restitution non liée à une avance doit-elle référencer une opération antérieure ? |
+| Q-26 | Complément d'avance (J > A) remboursé par la caisse ? |
+| Q-27 | Régularisation d'avance en plusieurs dépôts ? |
+| Q-29 | Seuil de tolérance pour les écarts minimes ? |
+| Q-31 | Remboursement de frais : délai maximal entre la dépense et la demande ? |
 
-> **Priorité pour l'étape suivante** : Q-23, Q-24, Q-25, Q-28, Q-05, Q-07.
+> **Priorité pour l'étape 2** : Q-33, Q-34, Q-35, Q-36, Q-37, Q-39, Q-13.
 
 ---
 
-## 11. Prochaine étape proposée
+## 12. Prochaine étape proposée
 
-Après validation de la v0.2 et réponse aux questions prioritaires, l'étape 2 pourra porter sur :
+Après validation de la v0.3 :
 
-1. Le **modèle de données conceptuel** (entités, relations, états) — sans création de base.
-2. Les **cas d'utilisation détaillés** et diagrammes de séquence des flux critiques : remise d'une avance, régularisation, constat et validation d'un écart, annulation.
-3. La **matrice complète des permissions** par rôle.
-4. Les **spécifications des documents imprimés** (autorisation de sortie, reçu de restitution, PV d'écart, PV de clôture).
-5. Le **catalogue des rapports**.
+1. **Modèle de données conceptuel** (entités, relations, états), sans création de base.
+2. **Cas d'utilisation détaillés** et diagrammes de séquence : remise partielle, avance (éligibilité, dérogation, régularisation, litige), écart (constat → décision), clôtures provisoire et définitive, annulation d'une avance.
+3. **Matrice des permissions** par profil, avec les plafonds.
+4. **Spécifications des documents imprimés** : autorisation, reçu de restitution, PV d'écart, PV de clôture provisoire et définitive.
+5. **Catalogue des rapports.**
 
 > **Aucun développement ni aucune création de base de données ne seront engagés avant votre validation.**
