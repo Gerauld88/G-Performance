@@ -1,0 +1,464 @@
+<style>
+/* Compléments V1 */
+.piece{white-space:nowrap}
+table{min-width:880px}
+td.who{min-width:220px}
+td.who b,td.who span{display:block}
+.seg{display:inline-flex;padding:3px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);gap:2px}
+.seg button{border:0;background:none;padding:5px 10px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--text-2);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow-1)}
+.seg-l{font-size:11.5px;color:var(--text-3);margin-right:6px}
+.kpis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi .split-line{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2)}
+.kpi .split-line b{font-variant-numeric:tabular-nums;color:var(--text)}
+.cat-bars{display:grid;gap:12px;padding:18px}
+.cat-row{display:grid;grid-template-columns:minmax(0,150px) 1fr auto;gap:12px;align-items:center;font-size:13px}
+.cat-row .bar{height:10px;border-radius:999px;background:var(--surface-3);overflow:hidden;display:flex}
+.cat-row .bar span{background:var(--brand)}
+.cat-row .bar span.aut{background:var(--accent)}
+.cat-row .v{font-variant-numeric:tabular-nums;font-weight:600;min-width:72px;text-align:right}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--text-2);padding:0 18px 16px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.todo{display:grid}
+.todo-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--border)}
+.todo-row:last-child{border-bottom:0}
+.todo-row .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kind{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.kind.dep{background:var(--surface-2);color:var(--text-2)}
+.kind.aut{background:var(--accent-soft);color:var(--accent-text)}
+.kind.ent{background:var(--ok-soft);color:var(--ok)}
+.kind.ann{background:var(--surface-3);color:var(--text-2)}
+.kind.ecart{background:var(--warn-soft);color:var(--warn)}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--border)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:6px 10px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--text-2)}
+.tabs button[aria-pressed="true"]{background:var(--surface-2);color:var(--text)}
+.row-actions{display:flex;gap:6px;justify-content:flex-end}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.btn.danger-ghost{background:transparent;color:var(--danger);border-color:transparent}
+.btn.danger-ghost:hover{background:var(--danger-soft)}
+tr.cancelled td{color:var(--text-3)}
+tr.cancelled .amt{text-decoration:line-through}
+tfoot td{background:var(--surface-2);font-weight:600;border-top:1px solid var(--border)}
+/* drawer */
+.drawer-scrim{position:fixed;inset:0;background:var(--scrim);z-index:75;animation:fade .15s}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--surface);z-index:76;display:flex;flex-direction:column;box-shadow:var(--shadow-2);animation:slide .2s ease;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+.drawer-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 22px;border-bottom:1px solid var(--border)}
+.drawer-h h3{margin:0;font:700 19px/1.3 var(--f-display);letter-spacing:-.015em}
+.drawer-h p{margin:4px 0 0;color:var(--text-2);font-size:13px}
+.drawer-b{flex:1;overflow-y:auto;padding:20px 22px;display:grid;gap:16px;align-content:start}
+.drawer-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--border)}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice label{display:grid;gap:4px;padding:14px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;background:var(--surface)}
+.choice label:hover{border-color:var(--border-strong)}
+.choice input{position:absolute;opacity:0}
+.choice label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.choice label:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
+.choice b{display:flex;gap:8px;align-items:center;font-weight:600}
+.choice span{font-size:12.5px;color:var(--text-2)}
+.input select{border:0;outline:0;background:transparent;flex:1;height:100%}
+.drop{border:1.5px dashed var(--border-strong);border-radius:12px;padding:18px;display:flex;gap:12px;align-items:center;color:var(--text-2);font-size:13px;background:var(--surface-2)}
+.drop.done{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cloture-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.recap-big{display:grid;gap:0}
+.recap-big .r{display:flex;justify-content:space-between;align-items:baseline;padding:14px 18px;border-bottom:1px solid var(--border)}
+.recap-big .r:last-child{border-bottom:0}
+.recap-big .r span{color:var(--text-2)}
+.recap-big .r b{font:700 18px var(--f-display);font-variant-numeric:tabular-nums}
+.ecart-box{padding:14px 16px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.ecart-box.zero{background:var(--ok-soft);color:var(--ok)}
+.ecart-box.neg,.ecart-box.pos{background:var(--warn-soft);color:var(--warn)}
+.ecart-box b{font:700 20px var(--f-display);font-variant-numeric:tabular-nums}
+.hist-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--border);font-size:13px}
+.hist-row:last-child{border-bottom:0}
+@media (max-width:1180px){ .kpis3{grid-template-columns:1fr} .cloture-grid{grid-template-columns:1fr} }
+@media (max-width:560px){ .two,.choice{grid-template-columns:1fr} .seg-l{display:none} .todo-row{grid-template-columns:auto minmax(0,1fr) auto} .todo-row .hide-sm{display:none} }
+</style>
+
+<div id="root"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<nav class="proto" aria-label="Écrans de la maquette">
+  <span class="tag">Maquette V1</span>
+  <a href="#connexion">Connexion</a>
+  <a href="#tableau-de-bord">Tableau de bord</a>
+  <a href="#depenses">Dépenses</a>
+  <a href="#journal">Journal</a>
+  <a href="#cloture">Clôture</a>
+</nav>
+
+<script>
+const ICONS = __ICONS__;
+const ic=(n,c="")=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
+const SP=" ";
+const fmt=n=>new Intl.NumberFormat("fr-FR").format(n).replace(/\s/g,SP);
+const F=n=>fmt(n)+SP+"FCFA";
+function lt100(n){const u=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize"];if(n<17)return u[n];if(n<20)return "dix-"+u[n-10];const t=["","","vingt","trente","quarante","cinquante","soixante"];if(n<70){const d=Math.floor(n/10),r=n%10;return t[d]+(r===0?"":r===1?" et un":"-"+u[r]);}if(n<80){const r=n-60;return "soixante"+(r===11?" et onze":"-"+lt100(r));}const r=n-80;return r===0?"quatre-vingts":"quatre-vingt-"+lt100(r);}
+function lt1000(n,inv){if(!n)return "";const c=Math.floor(n/100),r=n%100;let s="";if(c===1)s="cent";else if(c>1)s=lt100(c)+" cent"+(r===0&&!inv?"s":"");let rr=r?lt100(r):"";if(inv&&rr==="quatre-vingts")rr="quatre-vingt";return [s,rr].filter(Boolean).join(" ");}
+function enLettres(n){if(!n)return "";const m=Math.floor(n/1e6),k=Math.floor(n%1e6/1000),u=n%1000,p=[];if(m)p.push(lt1000(m)+" million"+(m>1?"s":""));if(k)p.push(k===1?"mille":lt1000(k,true)+" mille");if(u)p.push(lt1000(u));const s=p.join(" ");return s.charAt(0).toUpperCase()+s.slice(1)+" francs CFA";}
+
+/* ---------- Données d'exemple (fictives) ---------- */
+const TODAY="28/11/2026";
+const S={
+  role:"CAI",
+  journal:[
+    {n:1,d:"02/11",h:"08:05",k:"ENT",p:"EN-2026-0001",lib:"Approvisionnement de la caisse",t:"Banque — retrait",cat:"",in:1000000},
+    {n:2,d:"03/11",h:"10:12",k:"DEP",p:"DJ-2026-0001",lib:"Fournitures de bureau",t:"Librairie du Plateau",cat:"Fournitures",out:42500},
+    {n:3,d:"05/11",h:"09:30",k:"AUT",p:"AS-2026-0001",lib:"Transport — mission Yamoussoukro",t:"Koffi Traoré",cat:"Missions et transport",out:60000},
+    {n:4,d:"08/11",h:"11:02",k:"DEP",p:"DJ-2026-0002",lib:"Électricité — facture d'octobre",t:"Compagnie d'électricité",cat:"Énergie",out:135000},
+    {n:5,d:"12/11",h:"15:40",k:"DEP",p:"DJ-2026-0003",lib:"Réparation climatiseur",t:"Froid Services",cat:"Entretien",out:45000},
+    {n:6,d:"15/11",h:"12:15",k:"AUT",p:"AS-2026-0002",lib:"Frais de réception — délégation",t:"Direction",cat:"Réception",out:75000},
+    {n:7,d:"18/11",h:"09:05",k:"ENT",p:"EN-2026-0002",lib:"Restitution — trop-perçu de mission",t:"Yao Bamba",cat:"",in:10000},
+    {n:8,d:"20/11",h:"16:20",k:"DEP",p:"DJ-2026-0004",lib:"Carburant — déplacement client",t:"Awa Kouassi",cat:"Missions et transport",out:22000},
+    {n:9,d:"24/11",h:"10:48",k:"AUT",p:"AS-2026-0003",lib:"Pièces du groupe électrogène",t:"Koffi Traoré",cat:"Entretien",out:100000},
+    {n:10,d:"26/11",h:"14:10",k:"DEP",p:"DJ-2026-0005",lib:"Nettoyage des locaux",t:"Propreté Plus",cat:"Entretien",out:65000},
+    {n:11,d:"28/11",h:"08:40",k:"DEP",p:"DJ-2026-0006",lib:"Fournitures — cartouches d'encre",t:"Librairie du Plateau",cat:"Fournitures",out:37500},
+    {n:12,d:"28/11",h:"09:55",k:"AUT",p:"AS-2026-0004",lib:"Rafraîchissements — réunion",t:"Direction",cat:"Réception",out:13000},
+  ],
+  ops:[
+    {id:"DJ-2026-0007",k:"DEP",d:"28/11",t:"Imprimerie Moderne",lib:"Cartes de visite",cat:"Fournitures",m:48000,st:"A_VALIDER",by:"Aïcha Koné"},
+    {id:"AS-2026-0005",k:"AUT",d:"28/11",t:"Awa Kouassi",lib:"Déplacement Abidjan–Daloa",cat:"Missions et transport",m:35000,st:"A_REMETTRE",by:"Aïcha Koné",printed:true},
+    {id:"AS-2026-0006",k:"AUT",d:"28/11",t:"Plomberie Akwaba",lib:"Remplacement des canalisations — acompte",cat:"Entretien",m:650000,st:"A_REMETTRE",by:"Aïcha Koné",printed:false},
+    {id:"EN-2026-0003",k:"ENT",d:"28/11",t:"Banque — retrait",lib:"Approvisionnement de la caisse",cat:"",m:500000,st:"A_CONFIRMER",by:"Aïcha Koné"},
+    {id:"DJ-2026-0006",k:"DEP",d:"28/11",t:"Librairie du Plateau",lib:"Fournitures — cartouches d'encre",cat:"Fournitures",m:37500,st:"PAYEE",ecr:11},
+    {id:"AS-2026-0004",k:"AUT",d:"28/11",t:"Direction",lib:"Rafraîchissements — réunion",cat:"Réception",m:13000,st:"PAYEE",ecr:12},
+    {id:"DJ-2026-0005",k:"DEP",d:"26/11",t:"Propreté Plus",lib:"Nettoyage des locaux",cat:"Entretien",m:65000,st:"PAYEE",ecr:10},
+    {id:"AS-2026-0003",k:"AUT",d:"24/11",t:"Koffi Traoré",lib:"Pièces du groupe électrogène",cat:"Entretien",m:100000,st:"PAYEE",ecr:9},
+    {id:"DJ-2026-0004",k:"DEP",d:"20/11",t:"Awa Kouassi",lib:"Carburant — déplacement client",cat:"Missions et transport",m:22000,st:"PAYEE",ecr:8},
+    {id:"AS-2026-0002",k:"AUT",d:"15/11",t:"Direction",lib:"Frais de réception — délégation",cat:"Réception",m:75000,st:"PAYEE",ecr:6},
+    {id:"DJ-2026-0003",k:"DEP",d:"12/11",t:"Froid Services",lib:"Réparation climatiseur",cat:"Entretien",m:45000,st:"PAYEE",ecr:5},
+    {id:"DJ-2026-0002",k:"DEP",d:"08/11",t:"Compagnie d'électricité",lib:"Électricité — facture d'octobre",cat:"Énergie",m:135000,st:"PAYEE",ecr:4},
+    {id:"AS-2026-0001",k:"AUT",d:"05/11",t:"Koffi Traoré",lib:"Transport — mission Yamoussoukro",cat:"Missions et transport",m:60000,st:"PAYEE",ecr:3},
+    {id:"DJ-2026-0001",k:"DEP",d:"03/11",t:"Librairie du Plateau",lib:"Fournitures de bureau",cat:"Fournitures",m:42500,st:"PAYEE",ecr:2},
+  ],
+  annul:{},          /* n° écriture -> {motif, by} : demandes en attente */
+  closed:false, ecartPending:null,
+  depTab:"tous", jFilter:"tous", seqDJ:8, seqAS:7, seqEN:4
+};
+// soldes calculés à partir du journal (jamais saisis)
+function recompute(){let s=0;for(const e of S.journal){s+= (e.in||0)-(e.out||0); e.solde=s;} return s;}
+const solde=()=>recompute();
+const KIND={DEP:["dep","receipt","Dépense"],AUT:["aut","file-pen-line","Autorisation de sortie"],ENT:["ent","arrow-down-to-line","Entrée"],ANN:["ann","rotate-ccw","Annulation"],ECART:["ecart","scale","Écart de caisse"]};
+const kindTag=k=>`<span class="kind ${KIND[k][0]}">${ic(KIND[k][1],"s")}${KIND[k][2]}</span>`;
+const ST={A_VALIDER:["b-info","À valider"],A_REMETTRE:["b-engage","Validée — à remettre"],PAYEE:["b-ok","Payée"],REFUSEE:["b-danger","Refusée"],ANNULEE:["b-neutral","Annulée"],A_CONFIRMER:["b-info","À confirmer"],RECUE:["b-ok","Reçue"]};
+const badge=s=>`<span class="badge ${ST[s][0]}">${ST[s][1]}</span>`;
+const isCAI=()=>S.role==="CAI";
+function stats(){
+  let ent=0,dep=0,aut=0; const cats={};
+  for(const e of S.journal){
+    if(e.k==="ENT") ent+=e.in;
+    if(e.k==="DEP"||e.k==="AUT"){ if(e.cancelled) continue; dep+=e.out; if(e.k==="AUT") aut+=e.out; const c=cats[e.cat]||(cats[e.cat]={dep:0,aut:0}); c[e.k==="AUT"?"aut":"dep"]+=e.out; }
+  }
+  return {ent,dep,aut,cats};
+}
+
+/* ---------- Coquille ---------- */
+function shell(active, body){
+  const nb=(h,i,l,c)=>`<a href="${h}" ${active===h?'aria-current="page"':''}>${ic(i)}<span>${l}</span>${c?`<span class="count ${c.hot?'hot':''}">${c.n}</span>`:''}</a>`;
+  const todo=isCAI()? S.ops.filter(o=>o.st==="A_REMETTRE").length : S.ops.filter(o=>o.st==="A_VALIDER"||o.st==="A_CONFIRMER").length+Object.keys(S.annul).length+(S.ecartPending?1:0);
+  return `<div class="app" id="app">
+  <aside class="side" aria-label="Navigation principale">
+    <div class="brand"><span class="mark"><i></i></span><span class="wordmark">CashFlow<small>Gestion de caisse interne</small></span></div>
+    <nav class="nav">
+      ${nb("#tableau-de-bord","layout-dashboard","Tableau de bord",todo?{n:todo,hot:true}:null)}
+      <div class="nav-sec"><h6>Mouvements</h6>
+        ${nb("#entrees","arrow-down-to-line","Entrées d'argent")}
+        ${nb("#depenses","receipt","Dépenses")}
+      </div>
+      <div class="nav-sec"><h6>Suivi</h6>
+        ${nb("#journal","book-open","Journal de caisse")}
+        ${nb("#cloture","lock","Clôture du jour")}
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="me"><span class="avatar">${isCAI()?"AK":"MD"}</span><div><b>${isCAI()?"Aïcha Koné":"Moussa Diallo"}</b><span>${isCAI()?"Caissière":"Responsable"}</span></div></div>
+      <div class="org-line">${ic("contact","s")}<span>Bethel Performances</span></div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="iconbtn menu-btn" id="menuBtn" aria-label="Ouvrir le menu">${ic("layout-dashboard","s")}</button>
+      <div class="cash"><span class="lbl">Solde en caisse</span><span class="val num">${F(solde())}</span></div>
+      <span class="day hide-sm" style="${S.closed?'background:var(--surface-3);color:var(--text-2)':''}">${S.closed?'Journée clôturée':'Journée ouverte'}</span>
+      <div style="margin-left:auto;display:flex;align-items:center"><span class="seg-l">Voir en tant que</span>
+        <div class="seg" role="group" aria-label="Rôle de démonstration"><button data-role="CAI" aria-pressed="${isCAI()}">Caissier</button><button data-role="RESP" aria-pressed="${!isCAI()}">Responsable</button></div></div>
+    </header>
+    ${body}
+  </div></div>`;
+}
+
+/* ---------- Connexion ---------- */
+let step=1;
+function vLogin(){
+  return `<div class="login">
+  <section class="login-art">
+    <div class="brand"><span class="mark"><i></i></span><span class="wordmark">CashFlow<small>Gestion de caisse interne</small></span></div>
+    <div><h1>La caisse, tenue <em>à l'écriture près.</em></h1>
+      <p class="lead">Entrées, dépenses, autorisations de sortie : chaque mouvement est validé, inscrit au journal et met à jour le solde.</p>
+      <div class="ledger" aria-hidden="true">
+        <div class="ledger-row"><span class="n">n° 10</span><span><b>Nettoyage des locaux</b></span><span class="amt">−65 000</span></div>
+        <div class="ledger-row"><span class="n">n° 11</span><span><b>Cartouches d'encre</b></span><span class="amt">−37 500</span></div>
+        <div class="ledger-row"><span class="n">n° 12</span><span><b>Autorisation · réunion</b></span><span class="amt">−13 000</span></div>
+        <div class="ledger-row"><span class="lock">${ic("lock","s")}Solde en caisse</span><span></span><span class="amt">415 000</span></div>
+      </div></div>
+    <div class="login-foot"><span>${ic("lock","s")}Connexion chiffrée</span><span>${ic("history","s")}Chaque action est tracée</span></div>
+    <div class="bars" aria-hidden="true"><span style="height:120px"></span><span style="height:190px"></span><span style="height:270px"></span></div>
+  </section>
+  <section class="login-form"><div class="form-card">
+    <div class="org"><span class="org-badge">BP</span><span>Espace de <b style="color:var(--text)">Bethel Performances</b></span></div>
+    ${step===2?`<h2>Code de vérification</h2><p class="sub">Saisissez le code à 6 chiffres de votre application d'authentification.</p>
+      <form id="otpForm"><div class="otp" id="otp">${[0,1,2,3,4,5].map(i=>`<input id="o${i}" inputmode="numeric" maxlength="1" aria-label="Chiffre ${i+1}">`).join("")}</div>
+      <button class="btn primary block lg" type="submit">Se connecter</button></form>`
+    :`<h2>Connexion</h2><p class="sub">Accédez à la caisse avec votre compte.</p>
+      <form id="loginForm">
+        <div class="field"><label for="uid">Identifiant</label><div class="input">${ic("user","s")}<input id="uid" value="a.kone" autocomplete="username"></div></div>
+        <div class="field"><label for="pwd">Mot de passe</label><div class="input">${ic("lock","s")}<input id="pwd" type="password" value="motdepasse" autocomplete="current-password"></div></div>
+        <button class="btn primary block lg" type="submit">Se connecter</button></form>`}
+    <p class="legal">Mot de passe oublié : contactez l'administrateur.<br>CashFlow · maquette V1</p>
+  </div></section></div>`;
+}
+
+/* ---------- Tableau de bord ---------- */
+function vDash(){
+  const st=stats(); const so=solde();
+  const maxCat=Math.max(...Object.values(st.cats).map(c=>c.dep+c.aut));
+  const cats=Object.entries(st.cats).sort((a,b)=>(b[1].dep+b[1].aut)-(a[1].dep+a[1].aut)).map(([n,c])=>`<div class="cat-row"><span>${n}</span><span class="bar"><span style="width:${c.dep/maxCat*100}%"></span><span class="aut" style="width:${c.aut/maxCat*100}%"></span></span><span class="v">${fmt(c.dep+c.aut)}</span></div>`).join("");
+  const list = isCAI()? S.ops.filter(o=>o.st==="A_REMETTRE") : S.ops.filter(o=>o.st==="A_VALIDER"||o.st==="A_CONFIRMER");
+  const ann = isCAI()? [] : Object.entries(S.annul);
+  const rows = list.map(o=>`<div class="todo-row">${kindTag(o.k)}<div class="who" style="min-width:0"><b>${o.t}</b><span>${o.lib} · <span class="piece">${o.id}</span></span></div><span class="amt hide-sm ${o.k==='ENT'?'in':''}">${o.k==='ENT'?'+':''}${fmt(o.m)}</span>
+     ${isCAI()?`<button class="btn primary sm" data-pay="${o.id}">${o.k==="ENT"?"Recevoir":"Remettre"}</button>`:`<div class="row-actions"><button class="btn ghost sm" data-refuse="${o.id}">Refuser</button><button class="btn primary sm" data-validate="${o.id}">${o.k==="ENT"?"Confirmer":"Valider"}</button></div>`}</div>`).join("")
+   + ann.map(([n,a])=>`<div class="todo-row">${kindTag("ANN")}<div class="who"><b>Annulation de l'écriture n° ${n}</b><span>${a.motif}</span></div><span class="amt hide-sm">${fmt(S.journal.find(e=>e.n==n).out||S.journal.find(e=>e.n==n).in)}</span><div class="row-actions"><button class="btn ghost sm" data-annrefuse="${n}">Refuser</button><button class="btn primary sm" data-annok="${n}">Valider</button></div></div>`).join("")
+   + (!isCAI()&&S.ecartPending?`<div class="todo-row">${kindTag("ECART")}<div class="who"><b>Écart de clôture du ${TODAY}</b><span>${S.ecartPending.expl}</span></div><span class="amt hide-sm">${S.ecartPending.v<0?'−':'+'}${fmt(Math.abs(S.ecartPending.v))}</span><div class="row-actions"><a class="btn primary sm" href="#cloture">Examiner</a></div></div>`:"");
+  const last=[...S.journal].slice(-5).reverse().map(e=>`<div class="mvt"><span class="t">${e.d}</span><div style="min-width:0"><b>${e.lib}</b><span>${KIND[e.k][2]} · <span class="piece">${e.p}</span></span></div><div class="right"><span class="amt ${e.in?'in':''}">${e.in?'+'+fmt(e.in):'−'+fmt(e.out)}</span><small>solde ${fmt(e.solde)}</small></div></div>`).join("");
+  return shell("#tableau-de-bord",`<main class="page">
+    <div class="ph"><div><div class="crumbs">Novembre 2026</div><h1>Tableau de bord</h1><p>${isCAI()?"Vos remises à effectuer et l'état de la caisse.":"Les opérations à valider et l'état de la caisse."}</p></div>
+      <div class="actions">${isCAI()?`<button class="btn secondary" data-new="ENT">${ic("arrow-down-to-line","s")}Nouvelle entrée</button><button class="btn primary" data-new="DEP">${ic("plus","s")}Nouvelle dépense</button>`:''}</div></div>
+    <section class="kpis3">
+      <div class="card kpi"><span class="l">${ic("wallet","s")}Solde en caisse</span><span class="v num">${fmt(so)}<small>FCFA</small></span><span class="c">Calculé à partir du journal · ${S.journal.length} écritures</span></div>
+      <div class="card kpi"><span class="l">${ic("arrow-down-to-line","s")}Entrées du mois</span><span class="v num" style="color:var(--ok)">+${fmt(st.ent)}<small>FCFA</small></span><span class="c">Approvisionnements et restitutions</span></div>
+      <div class="card kpi"><span class="l">${ic("receipt","s")}Dépenses du mois</span><span class="v num">−${fmt(st.dep)}<small>FCFA</small></span>
+        <span class="split-line"><span>Avec justificatif <b>${fmt(st.dep-st.aut)}</b></span><span>Autorisations de sortie <b style="color:var(--accent-text)">${fmt(st.aut)}</b></span></span></div>
+    </section>
+    <div class="grid-2">
+      <section class="card"><div class="card-h"><h3>${isCAI()?"À remettre ou recevoir":"À valider"}</h3><span class="meta">${list.length+ann.length+(!isCAI()&&S.ecartPending?1:0)} en attente</span></div>
+        <div class="todo">${rows||`<div class="q-empty">${ic("circle-check")}<p>Rien en attente.</p></div>`}</div></section>
+      <section class="card"><div class="card-h"><h3>Dépenses par catégorie</h3><span class="meta">Novembre</span></div><div class="cat-bars">${cats}</div>
+        <div class="legend"><span><i style="background:var(--brand)"></i>Avec justificatif</span><span><i style="background:var(--accent)"></i>Autorisations de sortie</span></div></section>
+    </div>
+    <section class="card" style="margin-top:16px"><div class="card-h"><h3>Derniers mouvements</h3><a class="link" href="#journal">Journal complet ${ic("chevron-right","s")}</a></div><div class="mvts">${last}</div></section>
+  </main>`);
+}
+
+/* ---------- Dépenses / Entrées ---------- */
+function vOps(kindGroup){
+  const isDep=kindGroup==="DEP";
+  const all=S.ops.filter(o=>isDep?(o.k==="DEP"||o.k==="AUT"):o.k==="ENT");
+  const tabs=isDep?[["tous","Toutes"],["A_VALIDER","À valider"],["A_REMETTRE","À remettre"],["PAYEE","Payées"],["AUT","Autorisations de sortie"]]:[["tous","Toutes"],["A_CONFIRMER","À confirmer"],["RECUE","Reçues"]];
+  const f=S.depTab;
+  const list=all.filter(o=>f==="tous"||(f==="AUT"?o.k==="AUT":o.st===f));
+  const tot=list.filter(o=>o.st==="PAYEE"||o.st==="RECUE").reduce((s,o)=>s+o.m,0);
+  const act=o=>{
+    if(o.st==="A_VALIDER"||o.st==="A_CONFIRMER") return isCAI()?`<span class="help">En attente du Responsable</span>`:`<div class="row-actions"><button class="btn ghost sm" data-refuse="${o.id}">Refuser</button><button class="btn primary sm" data-validate="${o.id}">${o.k==="ENT"?"Confirmer":"Valider"}</button></div>`;
+    if(o.st==="A_REMETTRE") return isCAI()?`<div class="row-actions">${o.k==="AUT"?`<button class="btn ghost sm" data-print="${o.id}">${ic("printer","s")}${o.printed?"Duplicata":"Imprimer"}</button>`:''}<button class="btn primary sm" data-pay="${o.id}">Remettre</button></div>`:`<span class="help">Chez le caissier</span>`;
+    if(o.st==="PAYEE"||o.st==="RECUE") return `<span class="help">Écriture n° ${o.ecr}</span>`;
+    return "";
+  };
+  const rows=list.map(o=>`<tr class="${o.st==='ANNULEE'?'cancelled':''}"><td><span class="piece">${o.id}</span></td><td class="hide-sm">${o.d}</td><td class="who"><b>${o.t}</b><span>${o.lib}</span></td>${isDep?`<td>${kindTag(o.k)}</td><td class="hide-sm">${o.cat}</td>`:''}<td class="r"><span class="amt ${isDep?'':'in'}">${fmt(o.m)}</span></td><td>${badge(o.st)}</td><td class="r">${act(o)}</td></tr>`).join("");
+  return shell(isDep?"#depenses":"#entrees",`<main class="page">
+    <div class="ph"><div><h1>${isDep?"Dépenses":"Entrées d'argent"}</h1><p>${isDep?"Dépenses avec justificatif et autorisations de sortie : les deux sortent de la caisse et comptent dans les dépenses.":"Approvisionnements de la caisse et autres entrées (restitution, trop-perçu)."}</p></div>
+      <div class="actions"><button class="btn primary" data-new="${isDep?'DEP':'ENT'}">${ic("plus","s")}${isDep?"Nouvelle dépense":"Nouvelle entrée"}</button></div></div>
+    <section class="card"><div class="toolbar"><div class="tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div><button class="btn secondary sm" data-soon="1">${ic("download","s")}Exporter</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>N°</th><th class="hide-sm">Date</th><th>${isDep?"Bénéficiaire · motif":"Provenance · motif"}</th>${isDep?'<th>Type</th><th class="hide-sm">Catégorie</th>':''}<th class="r">Montant (FCFA)</th><th>Statut</th><th></th></tr></thead>
+      <tbody>${rows||`<tr><td colspan="8" class="q-empty">Aucune opération.</td></tr>`}</tbody>
+      <tfoot><tr><td colspan="${isDep?5:3}">Total ${isDep?"payé":"reçu"} (liste affichée)</td><td class="r num">${fmt(tot)}</td><td colspan="2"></td></tr></tfoot></table></div></section>
+  </main>`);
+}
+
+/* ---------- Journal ---------- */
+function vJournal(){
+  recompute();
+  const f=S.jFilter;
+  const list=S.journal.filter(e=>f==="tous"||(f==="in"?e.in:e.out));
+  const rows=[...list].reverse().map(e=>{
+    const req=S.annul[e.n];
+    const canAsk=isCAI()&&!e.cancelled&&!e.isAnn&&!req&&e.k!=="ECART";
+    return `<tr class="${e.cancelled?'cancelled':''}"><td class="num">${e.n}</td><td class="hide-sm">${e.d} <span style="color:var(--text-3)">${e.h}</span></td><td>${kindTag(e.k)}</td><td class="who"><b>${e.lib}</b><span><span class="piece">${e.p}</span> · ${e.t}</span></td>
+      <td class="r"><span class="amt in">${e.in?fmt(e.in):''}</span></td><td class="r"><span class="amt">${e.out?fmt(e.out):''}</span></td><td class="r num" style="font-weight:600">${fmt(e.solde)}</td>
+      <td class="r">${e.cancelled?`<span class="help">Annulée par n° ${e.cancelled}</span>`:req?`<span class="badge b-info">Annulation demandée</span>`:canAsk?`<button class="btn danger-ghost sm" data-annask="${e.n}">${ic("rotate-ccw","s")}Annuler</button>`:''}</td></tr>`;}).join("");
+  const tin=S.journal.reduce((s,e)=>s+(e.in||0),0), tout=S.journal.reduce((s,e)=>s+(e.out||0),0);
+  return shell("#journal",`<main class="page">
+    <div class="ph"><div><h1>Journal de caisse</h1><p>Mouvements réels d'espèces, dans l'ordre. Rien ne s'y modifie : une erreur se corrige par une écriture d'annulation.</p></div>
+      <div class="actions"><button class="btn secondary" data-soon="1">${ic("download","s")}Exporter PDF / Excel</button></div></div>
+    <section class="card"><div class="toolbar"><div class="tabs">${[["tous","Tout"],["in","Entrées"],["out","Sorties"]].map(([k,l])=>`<button data-jf="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div><span class="help">${ic("lock","s")} Journal inaltérable</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>N°</th><th class="hide-sm">Date</th><th>Type</th><th>Libellé · pièce</th><th class="r">Entrée</th><th class="r">Sortie</th><th class="r">Solde</th><th></th></tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="4">Totaux</td><td class="r num" style="color:var(--ok)">${fmt(tin)}</td><td class="r num">${fmt(tout)}</td><td class="r num">${fmt(solde())}</td><td></td></tr></tfoot></table></div></section>
+  </main>`);
+}
+
+/* ---------- Clôture ---------- */
+let counted=null, expl="";
+function vCloture(){
+  const th=solde(); const c=counted; const ec=c==null?null:c-th;
+  let body;
+  if(S.closed){ body=`<section class="card"><div class="q-empty">${ic("circle-check")}<p><b>Journée du ${TODAY} clôturée.</b><br>Solde arrêté : ${F(th)}. Les mouvements reprendront demain.</p></div></section>`; }
+  else if(S.ecartPending){
+    const e=S.ecartPending;
+    body=`<div class="cloture-grid"><section class="card"><div class="card-h"><h3>Écart en attente de validation</h3>${badge("A_VALIDER")}</div>
+      <div class="recap-big"><div class="r"><span>Solde théorique</span><b>${fmt(e.th)}</b></div><div class="r"><span>Montant compté</span><b>${fmt(e.c)}</b></div><div class="r"><span>Écart</span><b style="color:var(--warn)">${e.v<0?'−':'+'}${fmt(Math.abs(e.v))}</b></div></div>
+      <div style="padding:16px 18px;border-top:1px solid var(--border)"><div class="help" style="margin-bottom:4px">Explication du caissier</div>${e.expl}</div></section>
+      <section class="card"><div class="card-h"><h3>Décision</h3></div><div style="padding:18px;display:grid;gap:12px">
+      ${isCAI()?`<p style="margin:0;color:var(--text-2)">Le Responsable doit valider l'écart avant qu'il soit inscrit au journal. Un écart ne constitue pas, en soi, une dette du caissier.</p>`
+      :`<p style="margin:0;color:var(--text-2)">En validant, une écriture d'écart de ${F(Math.abs(e.v))} est inscrite au journal et la journée est clôturée. Un écart ne constitue pas, en soi, une dette du caissier.</p>
+        <div class="row-actions" style="justify-content:flex-start"><button class="btn secondary" data-ecart="no">Refuser — recompter</button><button class="btn primary" data-ecart="ok">Valider l'écart et clôturer</button></div>`}
+      </div></section></div>`;
+  } else {
+    body=`<div class="cloture-grid"><section class="card"><div class="card-h"><h3>Comptage de la caisse</h3><span class="meta">${TODAY}</span></div>
+      <div style="padding:18px;display:grid;gap:16px">
+        <div class="field" style="margin:0"><label for="cnt">Montant compté en caisse</label><div class="input big-input"><input id="cnt" class="num" inputmode="numeric" value="${c==null?'':fmt(c)}" placeholder="0"><span class="suffix">FCFA</span></div><div class="words">${c?enLettres(c):''}</div></div>
+        ${ec!==null?`<div class="ecart-box ${ec===0?'zero':ec<0?'neg':'pos'}"><span>${ec===0?'Aucun écart':ec<0?'Manquant':'Excédent'}</span><b>${ec===0?'0':(ec<0?'−':'+')+fmt(Math.abs(ec))}</b></div>`:''}
+        ${ec?`<div class="field" style="margin:0"><label for="expl">Explication de l'écart <span style="color:var(--danger)">*</span></label><textarea id="expl" class="ta" placeholder="Ce que vous avez constaté…">${expl}</textarea></div>`:''}
+        <button class="btn primary lg" id="closeBtn" ${c==null||(ec&&!expl.trim())||!isCAI()?'disabled':''}>${ic("lock","s")}${ec?'Soumettre l\'écart au Responsable':'Clôturer la journée'}</button>
+        ${!isCAI()?`<span class="help">Le comptage est fait par le caissier.</span>`:''}
+      </div></section>
+      <section class="card"><div class="card-h"><h3>Résumé de la journée</h3></div><div class="recap-big">
+        <div class="r"><span>Solde d'ouverture</span><b>${fmt(th+S.journal.filter(e=>e.d==="28/11").reduce((s,e)=>s+(e.out||0)-(e.in||0),0))}</b></div>
+        <div class="r"><span>Entrées du jour</span><b style="color:var(--ok)">+${fmt(S.journal.filter(e=>e.d==="28/11").reduce((s,e)=>s+(e.in||0),0))}</b></div>
+        <div class="r"><span>Sorties du jour</span><b>−${fmt(S.journal.filter(e=>e.d==="28/11").reduce((s,e)=>s+(e.out||0),0))}</b></div>
+        <div class="r"><span>Solde théorique</span><b>${fmt(th)}</b></div></div></section></div>`;
+  }
+  return shell("#cloture",`<main class="page"><div class="ph"><div><h1>Clôture du jour</h1><p>Comptez la caisse et comparez au solde théorique. Un écart est expliqué puis validé par le Responsable.</p></div></div>${body}</main>`);
+}
+
+/* ---------- Formulaire (tiroir) ---------- */
+function openForm(kind){
+  const isDep=kind!=="ENT";
+  const sc=document.createElement("div"); sc.className="drawer-scrim";
+  const d=document.createElement("aside"); d.className="drawer"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-labelledby","dT");
+  d.innerHTML=`<div class="drawer-h"><div><h3 id="dT">${isDep?"Nouvelle dépense":"Nouvelle entrée d'argent"}</h3><p>${isDep?"Elle sera validée par le Responsable avant la remise des fonds.":"Elle sera confirmée par le Responsable, puis inscrite au journal."}</p></div><button class="iconbtn" data-x aria-label="Fermer">${ic("x","s")}</button></div>
+  <form class="drawer-b" id="opForm" novalidate>
+    ${isDep?`<fieldset style="border:0;padding:0;margin:0"><legend class="field" style="font-weight:500;font-size:13px;margin-bottom:8px">Type de dépense</legend><div class="choice">
+      <label><input type="radio" name="typ" value="DEP" checked><b>${ic("receipt","s")}Avec justificatif</b><span>Facture, ticket, reçu du fournisseur.</span></label>
+      <label><input type="radio" name="typ" value="AUT"><b>${ic("file-pen-line","s")}Autorisation de sortie</b><span>Sans justificatif externe : un bon est imprimé et signé.</span></label></div></fieldset>`
+    :`<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:500;font-size:13px;margin-bottom:8px">Nature</legend><div class="choice">
+      <label><input type="radio" name="typ" value="APP" checked><b>${ic("arrow-down-to-line","s")}Approvisionnement</b><span>Retrait bancaire, remise de la direction.</span></label>
+      <label><input type="radio" name="typ" value="RES"><b>${ic("rotate-ccw","s")}Autre entrée</b><span>Restitution, trop-perçu rendu.</span></label></div></fieldset>`}
+    <div class="field" style="margin:0"><label for="f_t">${isDep?"Bénéficiaire":"Provenance"}</label><div class="input"><input id="f_t" placeholder="${isDep?'Fournisseur ou personne':'Banque, direction, personne'}" required></div></div>
+    <div class="field" style="margin:0"><label for="f_m">Montant</label><div class="input big-input"><input id="f_m" class="num" inputmode="numeric" placeholder="0" required><span class="suffix">FCFA</span></div><div class="words" id="f_w"></div></div>
+    <div class="field" style="margin:0"><label for="f_l">Motif</label><div class="input"><input id="f_l" placeholder="${isDep?'Ex. fournitures de bureau':'Ex. retrait chèque n° …'}" required></div></div>
+    ${isDep?`<div class="two"><div class="field" style="margin:0"><label for="f_c">Catégorie</label><div class="input"><select id="f_c">${["Fournitures","Énergie","Entretien","Missions et transport","Réception","Divers"].map(c=>`<option>${c}</option>`).join("")}</select></div></div>
+      <div class="field" style="margin:0"><label for="f_d">Date</label><div class="input">${ic("calendar","s")}<input id="f_d" value="${TODAY}"></div></div></div>
+      <div id="f_just"><div class="field" style="margin:0"><span style="font-weight:500;font-size:13px">Justificatif</span><button type="button" class="drop" id="f_drop">${ic("upload")}<span>Joindre la facture ou le ticket (PDF, photo)</span></button></div></div>`:''}
+    <div id="f_err"></div>
+  </form>
+  <div class="drawer-f"><button class="btn secondary" data-x>Annuler</button><button class="btn primary" id="f_ok" form="opForm" type="submit">Enregistrer</button></div>`;
+  document.body.append(sc,d);
+  const close=()=>{sc.remove();d.remove();};
+  sc.onclick=close; d.querySelectorAll("[data-x]").forEach(b=>b.onclick=close);
+  d.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+  const m=d.querySelector("#f_m"); m.oninput=()=>{const v=parseInt(m.value.replace(/\D/g,"")||"0",10); m.value=v?fmt(v):""; d.querySelector("#f_w").textContent=v?enLettres(v):"";};
+  let attached=false;
+  const drop=d.querySelector("#f_drop"); if(drop) drop.onclick=()=>{attached=true; drop.classList.add("done"); drop.innerHTML=`${ic("circle-check")}<span>facture-imprimerie.pdf · 214 Ko</span>`;};
+  d.querySelectorAll('input[name="typ"]').forEach(r=>r.onchange=()=>{const j=d.querySelector("#f_just"); if(j) j.hidden = r.value==="AUT"&&r.checked;});
+  d.querySelector("#f_t").focus();
+  d.querySelector("#opForm").onsubmit=e=>{e.preventDefault();
+    const typ=d.querySelector('input[name="typ"]:checked').value; const v=parseInt(m.value.replace(/\D/g,"")||"0",10);
+    const t=d.querySelector("#f_t").value.trim(), l=d.querySelector("#f_l").value.trim();
+    const errs=[]; if(!t)errs.push(isDep?"le bénéficiaire":"la provenance"); if(!v)errs.push("le montant"); if(!l)errs.push("le motif"); if(typ==="DEP"&&!attached)errs.push("le justificatif");
+    if(errs.length){d.querySelector("#f_err").innerHTML=`<div class="help err">${ic("circle-x","s")}Renseignez ${errs.join(", ")}.</div>`;return;}
+    let id,k;
+    if(isDep){k=typ; id=(k==="AUT"?"AS-2026-"+String(S.seqAS++).padStart(4,"0"):"DJ-2026-"+String(S.seqDJ++).padStart(4,"0"));}
+    else {k="ENT"; id="EN-2026-"+String(S.seqEN++).padStart(4,"0");}
+    S.ops.unshift({id,k,d:"28/11",t,lib:l,cat:isDep?d.querySelector("#f_c").value:"",m:v,st:isDep?"A_VALIDER":"A_CONFIRMER",by:"Aïcha Koné",printed:false});
+    close(); S.depTab="tous"; render(); toast(`${id} enregistrée`,`${isDep?"Dépense":"Entrée"} de ${F(v)} transmise au Responsable pour ${isDep?"validation":"confirmation"}.`);
+  };
+}
+
+/* ---------- Confirmation financière ---------- */
+function confirmMove(o){
+  const so=solde(); const out=o.k!=="ENT";
+  if(S.closed){toast("Journée clôturée","Les mouvements reprendront demain.",true);return;}
+  if(out&&o.m>so){ block(`Le solde de la caisse (${F(so)}) ne permet pas de remettre ${F(o.m)}. Le solde ne peut jamais devenir négatif.`,"Recevez d'abord un approvisionnement, puis remettez les fonds."); return; }
+  if(o.k==="AUT"&&!o.printed){ block("L'autorisation de sortie doit être imprimée et signée par le bénéficiaire avant la remise des fonds.","Cliquez sur « Imprimer » dans la ligne de l'autorisation.","Impression requise"); return; }
+  const after=out?so-o.m:so+o.m;
+  modal(`<div class="modal-h"><div><h3 id="mT">${out?"Confirmer la remise des fonds":"Confirmer la réception des fonds"}</h3><p>${o.id} · ${KIND[o.k][2]} · ${o.t}</p></div><button class="iconbtn" data-x aria-label="Fermer">${ic("x","s")}</button></div>
+    <div class="modal-b"><div class="recap"><div class="r main"><span>Montant</span><b>${F(o.m)}</b></div><div class="r words">${enLettres(o.m)}</div><div class="r"><span>Solde avant</span><b>${F(so)}</b></div><div class="r"><span>Solde après</span><b style="color:var(--brand)">${F(after)}</b></div></div>
+    <label class="check"><input type="checkbox" id="cfm"><span>Je confirme avoir ${out?"remis":"reçu"} <b>${F(o.m)}</b> ${out?"à":"de"} ${o.t}.</span></label>
+    <div class="irrev">${ic("lock","s")}<span>L'écriture sera définitive. Une erreur se corrige par une annulation.</span></div></div>
+    <div class="modal-f"><button class="btn secondary" data-x>Retour</button><button class="btn primary lg" id="go" disabled>${out?"Remettre":"Recevoir"} ${F(o.m)}</button></div>`,
+   (el,close)=>{const cb=el.querySelector("#cfm"),go=el.querySelector("#go");cb.onchange=()=>go.disabled=!cb.checked;cb.focus();
+     go.onclick=()=>{go.disabled=true;cb.disabled=true;go.innerHTML=`<span class="spinner"></span>Enregistrement…`;
+       setTimeout(()=>{const n=S.journal.length+1; const now=new Date().toTimeString().slice(0,5);
+         S.journal.push({n,d:"28/11",h:now,k:o.k,p:o.id,lib:o.lib,t:o.t,cat:o.cat,[out?"out":"in"]:o.m});
+         o.st=out?"PAYEE":"RECUE"; o.ecr=n; close(true); render(); toast(`Écriture n° ${n} enregistrée`,`${o.id} · nouveau solde ${F(solde())}`);},900);};});
+}
+function block(text,next,title="Opération impossible"){
+  modal(`<div class="modal-h"><div><div class="block-ic">${ic("circle-x")}</div><h3>${title}</h3></div></div><div class="modal-b"><p style="margin:0;color:var(--text-2)">${text}</p><div class="irrev">${ic("info","s")}<span>${next}</span></div></div><div class="modal-f"><button class="btn primary" data-x>Compris</button></div>`);
+}
+function askMotif(title,sub,label,cta,cb){
+  modal(`<div class="modal-h"><div><h3>${title}</h3><p>${sub}</p></div><button class="iconbtn" data-x aria-label="Fermer">${ic("x","s")}</button></div>
+  <div class="modal-b"><div class="field" style="margin:0"><label for="mo">${label} <span style="color:var(--danger)">*</span></label><textarea id="mo" class="ta"></textarea></div></div>
+  <div class="modal-f"><button class="btn secondary" data-x>Retour</button><button class="btn primary" id="go" disabled>${cta}</button></div>`,
+  (el,close)=>{const t=el.querySelector("#mo"),go=el.querySelector("#go");t.focus();t.oninput=()=>go.disabled=t.value.trim().length<5;go.onclick=()=>{cb(t.value.trim());close(true);};});
+}
+function modal(html,init){
+  const el=document.createElement("div"); el.className="scrim"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true");
+  el.innerHTML=`<div class="modal">${html}</div>`; document.body.appendChild(el);
+  let busy=false; const close=(force)=>{ if(force||!busy) el.remove(); };
+  el.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>close());
+  el.addEventListener("keydown",e=>{if(e.key==="Escape")close(); if(e.key==="Enter"&&e.target.tagName!=="TEXTAREA")e.preventDefault();});
+  el.addEventListener("click",e=>{ if(e.target.id==="go") busy=true; });
+  if(init) init(el,close);
+}
+function toast(title,text,info){
+  const t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status");
+  t.innerHTML=`<span class="ic" style="${info?'color:#F2A65E':''}">${ic(info?"info":"circle-check")}</span><div><b>${title}</b><p>${text}</p></div><button aria-label="Fermer">${ic("x","s")}</button>`;
+  t.querySelector("button").onclick=()=>t.remove(); document.getElementById("toasts").appendChild(t); setTimeout(()=>t.remove(),6000);
+}
+
+/* ---------- Routeur et événements ---------- */
+const ROUTES=["connexion","tableau-de-bord","depenses","entrees","journal","cloture"];
+function render(){
+  let h=(location.hash||"#tableau-de-bord").slice(1); if(!ROUTES.includes(h)) h="tableau-de-bord";
+  const v={connexion:vLogin,"tableau-de-bord":vDash,depenses:()=>vOps("DEP"),entrees:()=>vOps("ENT"),journal:vJournal,cloture:vCloture}[h];
+  document.getElementById("root").innerHTML=v();
+  document.querySelectorAll(".proto a").forEach(a=>{ if(a.getAttribute("href")==="#"+h) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  bind();
+}
+const op=id=>S.ops.find(o=>o.id===id);
+function bind(){
+  const $=(s,f)=>document.querySelectorAll(s).forEach(f);
+  $("[data-soon]",b=>b.onclick=e=>{e.preventDefault();toast("Prévu dans la version finale","L'export PDF et Excel n'est pas simulé dans cette maquette.",true);});
+  const mb=document.getElementById("menuBtn"); if(mb) mb.onclick=()=>document.getElementById("app").classList.toggle("nav-open");
+  $("[data-role]",b=>b.onclick=()=>{S.role=b.dataset.role;render();});
+  $("[data-tab]",b=>b.onclick=()=>{S.depTab=b.dataset.tab;render();});
+  $("[data-jf]",b=>b.onclick=()=>{S.jFilter=b.dataset.jf;render();});
+  $("[data-new]",b=>b.onclick=()=>openForm(b.dataset.new));
+  $("[data-pay]",b=>b.onclick=()=>confirmMove(op(b.dataset.pay)));
+  $("[data-print]",b=>b.onclick=()=>{const o=op(b.dataset.print); const first=!o.printed; o.printed=true; render(); toast(first?"Autorisation imprimée":"Duplicata imprimé",first?`${o.id} : faites signer le bénéficiaire, puis remettez les fonds.`:`Le document porte la mention DUPLICATA.`,true);});
+  $("[data-validate]",b=>b.onclick=()=>{const o=op(b.dataset.validate);
+    if(o.k==="ENT"){ o.st="RECUE"; const n=S.journal.length+1; S.journal.push({n,d:"28/11",h:new Date().toTimeString().slice(0,5),k:"ENT",p:o.id,lib:o.lib,t:o.t,in:o.m}); o.ecr=n; render(); toast(`Entrée confirmée — écriture n° ${n}`,`Nouveau solde ${F(solde())}.`); }
+    else { o.st="A_REMETTRE"; render(); toast(`${o.id} validée`,"La caissière peut remettre les fonds."); }});
+  $("[data-refuse]",b=>b.onclick=()=>{const o=op(b.dataset.refuse); askMotif("Refuser l'opération",`${o.id} · ${o.t} · ${F(o.m)}`,"Motif du refus","Refuser",m=>{o.st="REFUSEE";render();toast(`${o.id} refusée`,m,true);});});
+  $("[data-annask]",b=>b.onclick=()=>{const n=+b.dataset.annask; const e=S.journal.find(x=>x.n===n); askMotif("Demander l'annulation",`Écriture n° ${n} · ${e.lib} · ${F(e.in||e.out)}`,"Motif de l'annulation","Envoyer au Responsable",m=>{S.annul[n]={motif:m};render();toast("Demande d'annulation envoyée","Le Responsable doit la valider. Le journal ne change pas d'ici là.",true);});});
+  $("[data-annrefuse]",b=>b.onclick=()=>{delete S.annul[b.dataset.annrefuse];render();toast("Annulation refusée","L'écriture reste inchangée.",true);});
+  $("[data-annok]",b=>b.onclick=()=>{const n=+b.dataset.annok; const e=S.journal.find(x=>x.n===n);
+    if(e.in && e.in>solde()){ block(`Annuler cette entrée ferait passer le solde sous zéro (${F(solde())} disponibles).`,"Un approvisionnement est nécessaire avant cette annulation."); return; }
+    const m=S.journal.length+1; S.journal.push({n:m,d:"28/11",h:new Date().toTimeString().slice(0,5),k:"ANN",p:"AN-"+e.p,lib:"Annulation de l'écriture n° "+n,t:e.t,isAnn:true,[e.in?"out":"in"]:(e.in||e.out)});
+    e.cancelled=m; const o=S.ops.find(x=>x.ecr===n); if(o) o.st="ANNULEE"; delete S.annul[n]; render(); toast(`Annulation validée — écriture n° ${m}`,`Écriture inverse enregistrée. Nouveau solde ${F(solde())}.`);});
+  const cnt=document.getElementById("cnt"); if(cnt) cnt.addEventListener("input",()=>{const v=cnt.value.replace(/\D/g,""); counted=v===""?null:parseInt(v,10); render(); const c=document.getElementById("cnt"); c.focus(); c.setSelectionRange(c.value.length,c.value.length);});
+  const ex=document.getElementById("expl"); if(ex) ex.addEventListener("input",()=>{expl=ex.value; document.getElementById("closeBtn").disabled=!expl.trim();});
+  const cb=document.getElementById("closeBtn"); if(cb) cb.onclick=()=>{const th=solde(); const v=counted-th;
+    if(v===0){S.closed=true;render();toast("Journée clôturée",`Solde arrêté à ${F(th)}, sans écart.`);}
+    else {S.ecartPending={th,c:counted,v,expl};render();toast("Écart transmis au Responsable","La journée sera clôturée après sa validation.",true);} };
+  $("[data-ecart]",b=>b.onclick=()=>{const e=S.ecartPending;
+    if(b.dataset.ecart==="no"){S.ecartPending=null;counted=null;expl="";render();toast("Écart refusé","Le caissier doit recompter la caisse.",true);return;}
+    const n=S.journal.length+1; S.journal.push({n,d:"28/11",h:new Date().toTimeString().slice(0,5),k:"ECART",p:"EC-2026-0001",lib:e.v<0?"Écart de caisse — manquant":"Écart de caisse — excédent",t:"Clôture du "+TODAY,[e.v<0?"out":"in"]:Math.abs(e.v)});
+    S.ecartPending=null; S.closed=true; render(); toast(`Écart validé — écriture n° ${n}`,`Journée clôturée. Solde arrêté à ${F(solde())}.`);});
+  const lf=document.getElementById("loginForm"); if(lf) lf.onsubmit=e=>{e.preventDefault();step=2;render();document.getElementById("o0")?.focus();};
+  const otp=document.getElementById("otp"); if(otp){const ins=[...otp.querySelectorAll("input")]; ins.forEach((inp,i)=>{inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,"").slice(0,1); if(inp.value&&ins[i+1])ins[i+1].focus();}; inp.onkeydown=e=>{if(e.key==="Backspace"&&!inp.value&&ins[i-1])ins[i-1].focus();};});
+    document.getElementById("otpForm").onsubmit=e=>{e.preventDefault();step=1;location.hash="#tableau-de-bord";toast("Connexion réussie","Bienvenue, Aïcha.");};}
+}
+window.addEventListener("hashchange",()=>{step=1;render();window.scrollTo(0,0);});
+render();
+</script>

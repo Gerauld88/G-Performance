@@ -4,7 +4,7 @@
 |---|---|
 | Version | 0.1 |
 | Décision | Le client juge le logiciel trop riche : la **version 1** est réduite à l'essentiel. Les autres fonctions sont **reportées**, pas supprimées (la conception des documents 01 à 09 reste valable pour les versions suivantes). |
-| Statut | **À valider** |
+| Statut | **Validé par le client** (périmètre ci-dessous) |
 
 ## 1. Ce que fait CashFlow V1
 
@@ -12,12 +12,12 @@
 |---|---|---|
 | 1 | **Entrées d'argent** | Approvisionnement de la caisse ; autre entrée (restitution, trop-perçu) avec motif |
 | 2 | **Dépenses** | Sortie avec justificatif (facture, ticket) ; inclut le remboursement d'un salarié qui a avancé les frais |
-| 3 | **Autorisations de sortie** | Sortie sans justificatif externe : bon généré, imprimé, signé, comptabilisé une seule fois |
+| 3 | **Autorisations de sortie** | Sortie sans justificatif externe : bon généré, imprimé, signé, comptabilisé une seule fois. **Une autorisation de sortie est une dépense** : elle figure dans la liste des dépenses et dans leurs totaux (décision du client) |
 | 4 | **Validation** | Un seul niveau : le **Responsable** approuve les sorties ; le caissier remet les fonds |
 | 5 | **Journal et solde** | Journal inaltérable, solde calculé, jamais négatif |
 | 6 | **Annulation** | Écriture inverse avec motif, validée par le Responsable |
 | 7 | **Clôture du jour** | Comptage, écart enregistré et expliqué, validé par le Responsable avant régularisation |
-| 8 | **Rapports** | Journal et état mensuel, export PDF et Excel |
+| 8 | **Tableau de bord** | Solde, entrées et dépenses du mois (dont autorisations de sortie), dépenses par catégorie, opérations en attente ; export du journal en PDF et Excel |
 | 9 | **Utilisateurs** | 3 rôles : **Caissier**, **Responsable**, **Administrateur** (+ consultation pour la Direction et la comptabilité) |
 
 ## 2. Règles conservées (non négociables)
