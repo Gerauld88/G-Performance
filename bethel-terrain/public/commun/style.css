@@ -1,0 +1,139 @@
+/* BETHEL Terrain — styles communs. Couleurs issues du logo BETHEL PERFORMANCES. */
+:root {
+  --orange: #CC6600;
+  --orange-fort: #B35900;
+  --orange-doux: #FCEBD9;
+  --vert: #2A7B22;
+  --vert-doux: #E3F2E1;
+  --rouge: #C0392B;
+  --rouge-doux: #FBE6E3;
+  --bleu: #1F6FB2;
+  --bleu-doux: #E2EEF8;
+  --violet: #6E4BB5;
+  --violet-doux: #EEE8F8;
+  --gris-doux: #ECEEF1;
+
+  --fond: #F4F5F7;
+  --surface: #FFFFFF;
+  --surface-2: #F8F9FA;
+  --texte: #15191E;
+  --texte-2: #57606A;
+  --texte-3: #8A939C;
+  --trait: #E1E4E8;
+  --ombre: 0 1px 2px rgba(16, 24, 32, .06), 0 2px 8px rgba(16, 24, 32, .05);
+  --rayon: 14px;
+  --police: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --police-titre: Montserrat, Inter, system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --orange-doux: #3A2410; --vert-doux: #16301A; --rouge-doux: #3A1A17; --bleu-doux: #142A3D; --violet-doux: #261C3A; --gris-doux: #262B31;
+    --fond: #0E1114; --surface: #171B20; --surface-2: #1D2228; --texte: #EEF0F2; --texte-2: #A9B1BA; --texte-3: #737D87; --trait: #2A3037;
+    --ombre: 0 1px 2px rgba(0, 0, 0, .4); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --orange-doux: #3A2410; --vert-doux: #16301A; --rouge-doux: #3A1A17; --bleu-doux: #142A3D; --violet-doux: #261C3A; --gris-doux: #262B31;
+  --fond: #0E1114; --surface: #171B20; --surface-2: #1D2228; --texte: #EEF0F2; --texte-2: #A9B1BA; --texte-3: #737D87; --trait: #2A3037;
+  --ombre: 0 1px 2px rgba(0, 0, 0, .4); color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--police); background: var(--fond); color: var(--texte); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--police-titre); margin: 0; line-height: 1.2; }
+h1 { font-size: 22px; font-weight: 800; }
+h2 { font-size: 17px; font-weight: 700; }
+h3 { font-size: 14px; font-weight: 700; color: var(--texte-2); text-transform: uppercase; letter-spacing: .04em; }
+a { color: var(--orange); }
+.discret { color: var(--texte-2); }
+.petit { font-size: 13px; }
+.tres-petit { font-size: 12px; color: var(--texte-3); }
+.cache { display: none !important; }
+.ligne { display: flex; align-items: center; gap: 10px; }
+.ligne-entre { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pile > * + * { margin-top: 12px; }
+.tabnum { font-variant-numeric: tabular-nums; }
+
+/* Cartes */
+.carte { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); box-shadow: var(--ombre); padding: 16px; }
+.carte-titre { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+
+/* Boutons */
+.btn { appearance: none; border: 1px solid var(--trait); background: var(--surface); color: var(--texte); font: 600 15px var(--police);
+  padding: 11px 16px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  text-decoration: none; min-height: 44px; transition: background .15s, transform .05s; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn-principal { background: var(--orange); border-color: var(--orange); color: #fff; }
+.btn-principal:hover { background: var(--orange-fort); }
+.btn-vert { background: var(--vert); border-color: var(--vert); color: #fff; }
+.btn-danger { color: var(--rouge); }
+.btn-plein { width: 100%; }
+.btn-petit { min-height: 34px; padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+.btn-fantome { background: transparent; border-color: transparent; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+
+/* Formulaires */
+label.champ { display: block; }
+label.champ > span { display: block; font-size: 13px; font-weight: 600; color: var(--texte-2); margin-bottom: 5px; }
+input, select, textarea { width: 100%; font: 400 16px var(--police); color: var(--texte); background: var(--surface); border: 1px solid var(--trait);
+  border-radius: 10px; padding: 11px 12px; min-height: 44px; }
+textarea { min-height: 90px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--orange); outline-offset: -1px; border-color: var(--orange); }
+.grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Pastilles de choix */
+.puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.puce { border: 1px solid var(--trait); background: var(--surface); color: var(--texte); border-radius: 999px; padding: 8px 14px; font: 500 14px var(--police);
+  cursor: pointer; min-height: 38px; }
+.puce[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+/* Badges de statut */
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+  background: var(--gris-doux); color: var(--texte-2); }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.st-prospect { background: var(--bleu-doux); color: var(--bleu); }
+.st-qualifie { background: var(--violet-doux); color: var(--violet); }
+.st-proposition { background: var(--orange-doux); color: var(--orange); }
+.st-client { background: var(--vert-doux); color: var(--vert); }
+.st-perdu { background: var(--gris-doux); color: var(--texte-3); }
+.rs-signe, .rs-interesse { background: var(--vert-doux); color: var(--vert); }
+.rs-devis, .rs-a_relancer { background: var(--orange-doux); color: var(--orange); }
+.rs-pas_interesse, .rs-injoignable { background: var(--gris-doux); color: var(--texte-2); }
+.en-direct { background: var(--vert-doux); color: var(--vert); }
+.en-direct::before { animation: pouls 1.6s infinite; }
+@keyframes pouls { 50% { opacity: .25; } }
+.retard { background: var(--rouge-doux); color: var(--rouge); }
+
+/* Listes */
+.liste { list-style: none; margin: 0; padding: 0; }
+.liste > li { border-bottom: 1px solid var(--trait); }
+.liste > li:last-child { border-bottom: 0; }
+.element { display: flex; gap: 12px; align-items: flex-start; padding: 12px 2px; color: inherit; text-decoration: none; width: 100%; background: none; border: 0;
+  font: inherit; text-align: left; cursor: pointer; }
+.element .corps { flex: 1; min-width: 0; }
+.element .titre { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icone-rond { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--orange-doux); color: var(--orange); }
+.icone-rond svg { width: 19px; height: 19px; }
+.vide { text-align: center; color: var(--texte-3); padding: 22px 8px; font-size: 14px; }
+
+/* Messages flottants */
+#toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 3000; display: grid; gap: 8px; width: min(92vw, 420px); }
+.toast { background: #1d232a; color: #fff; padding: 12px 16px; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.25); font-size: 14px; transition: opacity .4s, transform .4s; }
+.toast-ok { background: var(--vert); }
+.toast-erreur { background: var(--rouge); }
+.toast.sortie { opacity: 0; transform: translateY(8px); }
+
+.chargement { display: inline-block; width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: tourne .8s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+
+/* Marqueurs de carte */
+.repere { width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: grid; place-items: center; }
+.repere span { transform: rotate(45deg); color: #fff; font: 700 11px var(--police); }
+.repere-live { animation: rebond 1.4s ease-in-out infinite; }
+@keyframes rebond { 50% { transform: rotate(-45deg) translate(2px, -2px); } }
+.point-entreprise { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.leaflet-popup-content { font-family: var(--police); font-size: 13px; line-height: 1.45; margin: 12px 14px; }
+.leaflet-popup-content b { font-size: 14px; }

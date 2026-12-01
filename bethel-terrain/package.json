@@ -1,0 +1,12 @@
+{
+  "name": "bethel-terrain",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application de prospection terrain géolocalisée + CRM + tableau de bord (BETHEL PERFORMANCES)",
+  "main": "server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "demo": "node --disable-warning=ExperimentalWarning demo.js"
+  }
+}
