@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BETHEL Terrain</title>
+  <meta name="theme-color" content="#CC6600">
+  <link rel="icon" href="/icones/favicon.png">
+  <link rel="apple-touch-icon" href="/icones/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/commun/style.css">
+  <style>
+    body { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+      background: radial-gradient(1200px 500px at 50% -10%, var(--orange-doux), transparent), var(--fond); }
+    .boite { width: min(100%, 400px); }
+    .logo { display: block; width: 150px; margin: 0 auto 18px; border-radius: 16px; background: #fff; padding: 10px; }
+    h1 { text-align: center; margin-bottom: 4px; }
+    .sous-titre { text-align: center; color: var(--texte-2); margin: 0 0 22px; }
+    .erreur { background: var(--rouge-doux); color: var(--rouge); padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main class="boite">
+    <img class="logo" src="/commun/logo.png" alt="BETHEL PERFORMANCES">
+    <h1>BETHEL Terrain</h1>
+    <p class="sous-titre">Prospection terrain &amp; CRM commercial</p>
+    <form id="form" class="carte pile" novalidate>
+      <div id="erreur" class="erreur cache" role="alert"></div>
+      <label class="champ"><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
+      <label class="champ"><span>Mot de passe</span><input name="mdp" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn-principal btn-plein" type="submit">Se connecter</button>
+    </form>
+    <p class="tres-petit" style="text-align:center;margin-top:16px">Mot de passe oublié ? Demandez à votre responsable de le réinitialiser.</p>
+  </main>
+  <script src="/commun/api.js"></script>
+  <script>
+    const u = API.utilisateur();
+    if (API.jeton() && u) location.replace(u.role === 'manager' ? '/dashboard/' : '/app/');
+    const erreur = document.getElementById('erreur');
+    if (new URLSearchParams(location.search).has('expire')) { erreur.textContent = 'Votre session a expiré, reconnectez-vous.'; erreur.classList.remove('cache'); }
+    document.getElementById('form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const f = ev.target, btn = f.querySelector('button');
+      btn.disabled = true; btn.innerHTML = '<span class="chargement"></span> Connexion…';
+      try {
+        const user = await API.connexion(f.email.value, f.mdp.value);
+        location.replace(user.role === 'manager' ? '/dashboard/' : '/app/');
+      } catch (e) {
+        erreur.textContent = e.statut ? e.message : 'Connexion impossible : vérifiez votre réseau.';
+        erreur.classList.remove('cache');
+        btn.disabled = false; btn.textContent = 'Se connecter';
+      }
+    });
+  </script>
+</body>
+</html>

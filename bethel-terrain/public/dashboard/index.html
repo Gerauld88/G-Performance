@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pilotage commercial</title>
+  <meta name="theme-color" content="#CC6600">
+  <link rel="icon" href="/icones/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/commun/style.css">
+  <link rel="stylesheet" href="/dashboard/dashboard.css">
+</head>
+<body>
+  <aside class="cote">
+    <div class="marque"><img src="/commun/logo.png" alt=""><div><b>BETHEL Terrain</b><span>Pilotage commercial</span></div></div>
+    <nav id="menu">
+      <a href="#/" data-v="apercu"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Vue d'ensemble</a>
+      <a href="#/carte" data-v="carte"><svg viewBox="0 0 24 24"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Carte &amp; itinéraires</a>
+      <a href="#/activites" data-v="activites"><svg viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Activités</a>
+      <a href="#/entreprises" data-v="entreprises"><svg viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18"/></svg>Entreprises (CRM)</a>
+      <a href="#/equipe" data-v="equipe"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>Équipe</a>
+    </nav>
+    <div class="cote-bas">
+      <a href="/app/" class="petit">Ouvrir l'application terrain</a>
+      <button class="btn btn-petit btn-plein" id="deco">Se déconnecter</button>
+    </div>
+  </aside>
+  <div class="principal">
+    <header class="barre">
+      <h1 id="titre">Vue d'ensemble</h1>
+      <div class="filtres">
+        <select id="periode" aria-label="Période">
+          <option value="jour">Aujourd'hui</option><option value="hier">Hier</option><option value="7j" selected>7 derniers jours</option>
+          <option value="30j">30 derniers jours</option><option value="mois">Ce mois-ci</option><option value="perso">Personnalisée…</option>
+        </select>
+        <span id="dates-perso" class="cache ligne"><input type="date" id="d1"><input type="date" id="d2"></span>
+        <select id="commercial" aria-label="Commercial"><option value="">Tous les commerciaux</option></select>
+        <div class="menu-export">
+          <button class="btn btn-petit" id="btn-export">Exporter ▾</button>
+          <div class="cache" id="menu-export">
+            <button data-exp="activites">Activités de la période (CSV)</button>
+            <button data-exp="entreprises">Toutes les entreprises (CSV)</button>
+          </div>
+        </div>
+        <span class="tres-petit" id="maj"></span>
+      </div>
+    </header>
+    <main id="vue"></main>
+  </div>
+  <dialog id="modale"><div id="modale-contenu"></div></dialog>
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/commun/api.js"></script>
+  <script src="/dashboard/dashboard.js"></script>
+</body>
+</html>
