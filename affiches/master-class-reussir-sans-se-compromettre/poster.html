@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1350px;overflow:hidden;font-family:Montserrat,sans-serif;color:#fff}
+.poster{position:relative;width:1080px;height:1350px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 38%,#1f6fe0 0%,#1446b8 35%,#0b2a8a 65%,#071b63 100%)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.13) 1.3px,transparent 1.4px);background-size:16px 16px;opacity:.55}
+.ghost{position:absolute;top:150px;width:900px;height:510px;background:url(cut.png) center/contain no-repeat;filter:brightness(1.6) saturate(0);opacity:.16;-webkit-mask:linear-gradient(#000 60%,transparent)}
+.ghost.l{left:-470px}.ghost.r{right:-470px;transform:scaleX(-1)}
+.tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,40,140,.0) 0%,rgba(8,30,110,.35) 100%)}
+.pillar{position:absolute;top:95px;height:560px;-webkit-mask:linear-gradient(transparent 0,#000 90px);background:linear-gradient(180deg,#f4f8ff 0%,#d9e6fb 55%,rgba(200,220,250,0) 100%);opacity:.92}
+.p1{left:330px;width:130px}.p2{left:490px;width:28px;opacity:.6}.p3{left:550px;width:170px}
+.photo{position:absolute;left:-55px;top:30px;width:1190px;height:675px;background:url(cut.png) center/contain no-repeat;
+  -webkit-mask:linear-gradient(#000 78%,transparent 100%);filter:saturate(1.08) contrast(1.05) drop-shadow(0 0 30px rgba(0,20,80,.5))}
+.glow{position:absolute;left:0;right:0;top:470px;height:260px;background:linear-gradient(180deg,rgba(11,42,138,0) 0%,rgba(14,52,160,.85) 55%,rgba(14,52,160,0) 100%)}
+.kicker{position:absolute;top:40px;width:100%;text-align:center;font-weight:700;font-size:20px;letter-spacing:7px;color:#e8f0ff;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.kicker:before,.kicker:after{content:"";display:inline-block;width:46px;height:2px;background:#4fb3ff;vertical-align:middle;margin:0 16px 4px}
+.script{position:absolute;top:560px;width:100%;text-align:center;font-family:'Great Vibes',cursive;font-size:118px;line-height:1;color:#fff;
+  text-shadow:0 0 18px rgba(80,170,255,.9),0 4px 10px rgba(0,0,0,.45);transform:rotate(-4deg)}
+.theme-lbl{position:absolute;top:705px;width:100%;text-align:center;font-weight:600;font-size:22px;letter-spacing:5px;color:#9fd0ff}
+.title{position:absolute;top:740px;width:100%;text-align:center;font-weight:900;font-style:italic;line-height:.98;transform:skewX(-4deg) rotate(-3deg);
+  background:linear-gradient(180deg,#fff 0%,#fff 50%,#cfe0ff 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #0a237a) drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.title .a{display:block;font-size:76px}.title .b{display:block;font-size:92px;letter-spacing:-1px}
+.verse{position:absolute;top:975px;width:100%;text-align:center;font-weight:800;font-style:italic;font-size:31px;letter-spacing:.5px}
+.verse span{color:#7cc6ff}
+.rule{position:absolute;top:1025px;left:50%;transform:translateX(-50%);width:600px;height:4px;background:#2b9bff;border-radius:2px;box-shadow:0 0 12px #2b9bff}
+.info{position:absolute;top:1060px;left:60px;right:60px;display:flex;justify-content:center;align-items:stretch}
+.info div{padding:0 30px;text-align:center;line-height:1.3}
+.info div+div{border-left:5px solid #2b9bff}
+.info b{display:block;font-weight:900;font-size:30px}
+.info span{font-weight:500;font-size:27px;color:#e6eeff}
+.lien{position:absolute;top:1190px;width:100%;text-align:center}
+.lien b{display:inline-block;font-weight:900;font-size:28px;letter-spacing:3px;padding:10px 36px;border:3px solid #fff;border-radius:40px;background:rgba(43,155,255,.25)}
+.sign{position:absolute;right:46px;bottom:34px;text-align:right;line-height:1}
+.sign .t{font-family:'Great Vibes',cursive;font-size:38px;color:#bfe0ff}
+.sign .n{margin-top:6px;display:inline-block;background:#7a1f2b;padding:9px 18px;border-radius:8px;transform:skewX(-6deg);font-weight:900;font-style:italic;font-size:24px;letter-spacing:.5px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.bottomglow{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(0deg,rgba(43,155,255,.25),transparent)}
+</style></head><body>
+<div class="poster">
+  <div class="ghost l"></div><div class="ghost r"></div>
+  <div class="dots"></div><div class="tint"></div>
+  <div class="pillar p1"></div><div class="pillar p2"></div><div class="pillar p3"></div>
+  <div class="photo"></div>
+  <div class="glow"></div>
+  <div class="kicker">CROISSANCE SPIRITUELLE</div>
+  <div class="script">Master Class</div>
+  <div class="theme-lbl">THÈME</div>
+  <div class="title"><span class="a">RÉUSSIR SANS</span><span class="b">SE COMPROMETTRE</span></div>
+  <div class="verse">📖 Texte biblique : <span>Genèse 39:1-12</span></div>
+  <div class="rule"></div>
+  <div class="info">
+    <div><b>📅 SAMEDI</b><span>19 décembre 2026</span></div>
+    <div><b>🕣 HORAIRE</b><span>20h30 – 21h30</span></div>
+    <div><b>💻 EN LIGNE</b><span>via Google Meet</span></div>
+  </div>
+  <div class="lien"><b>LIEN EN BIO</b></div>
+  <div class="bottomglow"></div>
+  <div class="sign"><div class="t">Évangéliste</div><div class="n">Gerauld B IPOLHO</div></div>
+</div>
+</body></html>
