@@ -1,0 +1,64 @@
+/* Application mobile des commerciaux */
+body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+.entete { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: var(--surface); border-bottom: 1px solid var(--trait); }
+.entete-logo { width: 34px; height: 34px; object-fit: contain; background: #fff; border-radius: 8px; padding: 2px; }
+.entete-titre { flex: 1; font: 800 17px var(--police-titre); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.synchro { border: 0; background: var(--vert-doux); color: var(--vert); font: 600 12px var(--police); border-radius: 999px; padding: 6px 10px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.synchro::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.synchro.attente { background: var(--orange-doux); color: var(--orange); }
+.synchro.hors-ligne { background: var(--gris-doux); color: var(--texte-2); }
+
+.vue { padding: 16px; max-width: 640px; margin: 0 auto; }
+.vue > * + * { margin-top: 14px; }
+
+.nav-bas { position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; display: grid; grid-template-columns: repeat(5, 1fr);
+  background: var(--surface); border-top: 1px solid var(--trait); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.nav-bas a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--texte-3); text-decoration: none; padding: 4px 0; position: relative; }
+.nav-bas svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-bas a.actif { color: var(--orange); }
+.nav-centre span { width: 52px; height: 52px; margin-top: -24px; border-radius: 50%; background: var(--orange); color: #fff; display: grid; place-items: center;
+  box-shadow: 0 6px 16px rgba(204, 102, 0, .4); border: 4px solid var(--surface); }
+.nav-centre.actif span { background: var(--orange-fort); }
+.nav-bas b { position: absolute; top: 0; right: calc(50% - 22px); background: var(--rouge); color: #fff; font-size: 10px; min-width: 17px; height: 17px; border-radius: 9px; display: grid; place-items: center; padding: 0 4px; }
+
+/* Grand bouton d'arrivée chez un client */
+.cta-visite { display: flex; align-items: center; gap: 16px; width: 100%; border: 0; border-radius: 20px; padding: 20px; cursor: pointer; text-align: left;
+  color: #fff; background: linear-gradient(135deg, var(--orange) 0%, #E07B1A 100%); box-shadow: 0 10px 24px rgba(204, 102, 0, .3); font: inherit; text-decoration: none; }
+.cta-visite .rond { width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; flex: none; }
+.cta-visite svg { width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 2; }
+.cta-visite strong { display: block; font: 800 19px var(--police-titre); }
+.cta-visite small { opacity: .9; font-size: 14px; }
+
+.visite-en-cours { border: 2px solid var(--vert); background: var(--vert-doux); }
+.visite-en-cours .chrono { font: 800 28px var(--police-titre); color: var(--vert); font-variant-numeric: tabular-nums; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--trait); border-radius: 12px; padding: 12px; text-align: center; }
+.stat b { display: block; font: 800 24px var(--police-titre); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--texte-2); }
+
+.mini-carte { height: 190px; border-radius: 12px; overflow: hidden; border: 1px solid var(--trait); z-index: 0; background: var(--surface-2); }
+.gps-etat { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.gps-etat .pastille { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); }
+.gps-etat.ok .pastille { background: var(--vert); }
+
+.option-lieu { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 12px; border: 1px solid var(--trait); border-radius: 12px; background: var(--surface);
+  font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.option-lieu + .option-lieu { margin-top: 8px; }
+.option-lieu:active { background: var(--orange-doux); }
+.option-lieu .dist { font-size: 12px; color: var(--texte-3); white-space: nowrap; }
+
+.personne { border: 1px solid var(--trait); border-radius: 12px; padding: 12px; background: var(--surface-2); position: relative; }
+.personne + .personne { margin-top: 10px; }
+.personne .suppr { position: absolute; top: 6px; right: 6px; }
+
+.actions-rapides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.actions-rapides .btn { flex-direction: column; font-size: 12px; padding: 10px 4px; gap: 4px; }
+
+.fil > li { position: relative; }
+.recherche { position: sticky; top: 62px; z-index: 5; background: var(--fond); padding-bottom: 8px; }
+.barre-actions { position: sticky; bottom: calc(78px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 0;
+  background: linear-gradient(transparent, var(--fond) 30%); }
+.retour { display: inline-flex; align-items: center; gap: 4px; color: var(--texte-2); text-decoration: none; font-weight: 600; font-size: 14px; }
+.icn { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }

@@ -1,0 +1,22 @@
+# Configuration Render (offre gratuite) pour BETHEL Terrain.
+# Les secrets (TURSO_*, ADMIN_*) se saisissent dans Render, jamais ici.
+services:
+  - type: web
+    name: bethel-terrain
+    runtime: node
+    plan: free
+    rootDir: bethel-terrain
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_MDP
+        sync: false
