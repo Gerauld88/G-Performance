@@ -1,17 +1,21 @@
-// Base de données SQLite (module intégré à Node 22+, aucune dépendance à installer).
+// Base de données : Turso (libSQL) en ligne, ou fichier SQLite local par défaut.
+//   En ligne  : TURSO_DATABASE_URL=libsql://xxx.turso.io  +  TURSO_AUTH_TOKEN=...
+//   En local  : rien à configurer (fichier donnees/terrain.db, ou DB_PATH).
 'use strict';
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
-const { DatabaseSync } = require('node:sqlite');
+const { createClient } = require('@libsql/client');
 
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'donnees', 'terrain.db');
-fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+const URL_TURSO = process.env.TURSO_DATABASE_URL;
+if (!URL_TURSO) fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
-const db = new DatabaseSync(DB_PATH);
-db.exec(`
-PRAGMA journal_mode = WAL;
-PRAGMA foreign_keys = ON;
+const client = createClient(URL_TURSO
+  ? { url: URL_TURSO, authToken: process.env.TURSO_AUTH_TOKEN }
+  : { url: 'file:' + DB_PATH });
+
+const SCHEMA = `
 
 CREATE TABLE IF NOT EXISTS utilisateurs (
   id            TEXT PRIMARY KEY,
@@ -91,7 +95,39 @@ CREATE TABLE IF NOT EXISTS activites (
 CREATE INDEX IF NOT EXISTS idx_act_debut ON activites(debut);
 CREATE INDEX IF NOT EXISTS idx_act_user ON activites(utilisateur_id, debut);
 CREATE INDEX IF NOT EXISTS idx_act_ent ON activites(entreprise_id);
-`);
+`;
+
+/** Convertit un résultat libSQL en objets JavaScript simples. */
+const enObjet = (r, ligne) => Object.fromEntries(r.columns.map((c, i) => [c, ligne[i]]));
+const nettoyerArgs = (args) => args.map((v) => (v === undefined ? null : typeof v === 'boolean' ? Number(v) : v));
+
+/** Petites fonctions d'accès : get (1 ligne), all (toutes), run (écriture). */
+function acces(cible) {
+  const exec = (sql, args) => cible.execute({ sql, args: nettoyerArgs(args) });
+  return {
+    get: async (sql, ...args) => { const r = await exec(sql, args); return r.rows.length ? enObjet(r, r.rows[0]) : undefined; },
+    all: async (sql, ...args) => { const r = await exec(sql, args); return r.rows.map((l) => enObjet(r, l)); },
+    run: async (sql, ...args) => { const r = await exec(sql, args); return { changes: r.rowsAffected }; },
+  };
+}
+
+const db = {
+  ...acces(client),
+  /** Plusieurs écritures d'un coup (tout ou rien). */
+  lot: (instructions) => client.batch(instructions.map(([sql, ...args]) => ({ sql, args: nettoyerArgs(args) })), 'write'),
+  /** Transaction : fn reçoit un objet { get, all, run } ; tout est annulé en cas d'erreur. */
+  async transaction(fn) {
+    const tx = await client.transaction('write');
+    try { const r = await fn(acces(tx)); await tx.commit(); return r; }
+    catch (e) { await tx.rollback().catch(() => {}); throw e; }
+    finally { tx.close(); }
+  },
+};
+
+/** Crée les tables si besoin (à appeler au démarrage). */
+async function initialiser() {
+  await client.executeMultiple(SCHEMA);
+}
 
 const maintenant = () => new Date().toISOString();
 const nouvelId = () => crypto.randomUUID();
@@ -117,11 +153,4 @@ function distanceM(lat1, lng1, lat2, lng2) {
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
-/** Transaction simple autour d'une fonction. */
-function transaction(fn) {
-  db.exec('BEGIN');
-  try { const r = fn(); db.exec('COMMIT'); return r; }
-  catch (e) { db.exec('ROLLBACK'); throw e; }
-}
-
-module.exports = { db, DB_PATH, maintenant, nouvelId, hacherMotDePasse, verifierMotDePasse, distanceM, transaction };
+module.exports = { db, initialiser, ENLIGNE: Boolean(URL_TURSO), DB_PATH, maintenant, nouvelId, hacherMotDePasse, verifierMotDePasse, distanceM };

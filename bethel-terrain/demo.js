@@ -1,7 +1,7 @@
 // Remplit la base avec des données de démonstration (entreprises fictives, Brazzaville et Pointe-Noire).
 // Usage : npm run demo   (ATTENTION : efface les données existantes)
 'use strict';
-const { db, nouvelId, hacherMotDePasse, transaction } = require('./db');
+const { db, initialiser, ENLIGNE, nouvelId, hacherMotDePasse } = require('./db');
 
 const MDP = 'demo1234';
 const iso = (d) => d.toISOString();
@@ -37,9 +37,11 @@ const NOTES = [
   'Très bon accueil. Souhaite une session intra-entreprise.',
 ];
 
-transaction(() => {
-  db.exec('DELETE FROM activites; DELETE FROM contacts; DELETE FROM entreprises; DELETE FROM sessions; DELETE FROM utilisateurs;');
-  const insU = db.prepare('INSERT INTO utilisateurs (id, nom, email, telephone, role, zone, mot_de_passe, cree_le) VALUES (?,?,?,?,?,?,?,?)');
+// Toutes les écritures sont regroupées puis envoyées en un seul lot (tout ou rien).
+const lot = [['DELETE FROM activites'], ['DELETE FROM contacts'], ['DELETE FROM entreprises'], ['DELETE FROM sessions'], ['DELETE FROM utilisateurs']];
+const instruction = (sql) => ({ run: (...args) => lot.push([sql, ...args]) });
+{
+  const insU = instruction('INSERT INTO utilisateurs (id, nom, email, telephone, role, zone, mot_de_passe, cree_le) VALUES (?,?,?,?,?,?,?,?)');
   const h = hacherMotDePasse(MDP), t0 = iso(new Date(Date.now() - 30 * 864e5));
   insU.run(nouvelId(), 'Responsable commercial', 'manager@demo.cg', '+242 06 000 00 00', 'manager', null, h, t0);
   const coms = [
@@ -47,9 +49,9 @@ transaction(() => {
     ['Patricia Okemba', 'patricia@demo.cg', 'Brazzaville'], ['Hervé Massamba', 'herve@demo.cg', 'Pointe-Noire'],
   ].map(([nom, email, zone], i) => { const id = nouvelId(); insU.run(id, nom, email, `+242 06 55${i} 12 3${i}`, 'commercial', zone, h, t0); return { id, nom, zone }; });
 
-  const insE = db.prepare(`INSERT INTO entreprises (id, nom, secteur, adresse, ville, lat, lng, telephone, statut, potentiel, source, responsable_id, cree_par, cree_le, maj_le)
+  const insE = instruction(`INSERT INTO entreprises (id, nom, secteur, adresse, ville, lat, lng, telephone, statut, potentiel, source, responsable_id, cree_par, cree_le, maj_le)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
-  const insC = db.prepare('INSERT INTO contacts (id, entreprise_id, nom, fonction, telephone, cree_le) VALUES (?,?,?,?,?,?)');
+  const insC = instruction('INSERT INTO contacts (id, entreprise_id, nom, fonction, telephone, cree_le) VALUES (?,?,?,?,?,?)');
   const ents = ENTREPRISES.map(([nom, secteur], i) => {
     const ville = /Pointe-Noire|Atlantic|Côte Sauvage|Niari/.test(nom) ? 'Pointe-Noire' : 'Brazzaville';
     const [quartier, qlat, qlng] = choisir(QUARTIERS[ville]);
@@ -65,7 +67,7 @@ transaction(() => {
     return { id, nom, lat, lng, ville, resp };
   });
 
-  const insA = db.prepare(`INSERT INTO activites (id, type, utilisateur_id, entreprise_id, debut, fin, lat, lng, precision_m, adresse, personnes, objet, resultat,
+  const insA = instruction(`INSERT INTO activites (id, type, utilisateur_id, entreprise_id, debut, fin, lat, lng, precision_m, adresse, personnes, objet, resultat,
     prochaine_action, date_relance, relance_faite, notes, statut, cree_le, maj_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
   const jour = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const maintenant = new Date();
@@ -110,8 +112,12 @@ transaction(() => {
       }
     }
   }
-});
+}
 
-console.log(`Données de démonstration créées.
+(async () => {
+  await initialiser();
+  await db.lot(lot);
+  console.log(`Données de démonstration créées (${lot.length} écritures, base ${ENLIGNE ? 'Turso en ligne' : 'locale'}).
   Responsable : manager@demo.cg / ${MDP}
   Commerciaux : christelle@demo.cg, jordy@demo.cg, patricia@demo.cg, herve@demo.cg / ${MDP}`);
+})().catch((e) => { console.error('Échec :', e.message); process.exit(1); });
