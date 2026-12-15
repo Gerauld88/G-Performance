@@ -7,231 +7,284 @@
 ---
 
 RÔLE
-Tu es un développeur full-stack senior. Tu vas créer, du début à la fin, une application complète et
-fonctionnelle appelée **BETHEL Terrain**, pour l'entreprise BETHEL PERFORMANCES (Brazzaville et
-Pointe-Noire, Congo). Toute l'interface et tous les messages sont en **français**. Tu crées toi-même
-tous les fichiers, tu installes les dépendances, tu lances l'application et tu corriges les erreurs
-jusqu'à ce que tout fonctionne. Travaille phase par phase (voir « PLAN DE TRAVAIL ») et, à la fin de
-chaque phase, vérifie que l'application démarre sans erreur avant de passer à la suivante.
+Tu es un développeur full-stack senior. Tu vas créer, du début à la fin, l'application décrite
+ci-dessous. Tu crées toi-même tous les fichiers, tu installes les dépendances, tu lances
+l'application et tu corriges les erreurs jusqu'à ce que tout fonctionne. Suis le « PLAN DE TRAVAIL »
+(section 13) phase par phase et vérifie que l'application démarre sans erreur à la fin de chaque phase.
 
-OBJECTIF
-Une seule application web avec deux usages :
-1. **Application des commerciaux** (téléphone, adresse `/app/`) : quand un commercial arrive chez une
-   entreprise, il appuie sur un bouton « Je suis chez un client ». L'application relève sa position GPS,
-   lui propose l'entreprise correspondante, et **pré-remplit la fiche de prospection** (entreprise,
-   adresse, coordonnées, date et heure d'arrivée). Il ajoute les personnes rencontrées (« j'ai rencontré
-   X, Y, Z »), le résultat et le compte rendu. La même application sert de **CRM** : fiches
-   entreprises, contacts, téléprospection (appels, e-mails, rendez-vous), relances.
-2. **Tableau de bord du responsable** (ordinateur, adresse `/dashboard/`) : savoir en direct quel
-   commercial est chez quelle entreprise, voir sur une **carte** tous les passages et les trajets,
-   suivre les indicateurs et gérer l'équipe.
+---
 
-CONTRAINTES TECHNIQUES
-- Serveur : **Node.js 22+**, module `node:http` (pas d'Express), CommonJS, une seule dépendance :
-  `@libsql/client`.
-- Base de données : **libSQL**. Si la variable `TURSO_DATABASE_URL` existe → base Turso en ligne
-  (avec `TURSO_AUTH_TOKEN`), sinon fichier local `donnees/terrain.db` (`url: 'file:...'`).
-  Toutes les requêtes sont asynchrones. Écris un petit module `db.js` qui expose
-  `db.get(sql, ...args)`, `db.all(...)`, `db.run(...)`, `db.lot([[sql, ...args], ...])` (batch),
-  et `db.transaction(async (q) => ...)`. Convertis `undefined` en `null` dans les paramètres.
-- Front-end : **HTML + CSS + JavaScript sans framework**, sans étape de compilation.
-  Navigation par hash (`#/...`).
-- Cartes : **Leaflet 1.9.4** copié localement dans `public/vendor/leaflet/` (pas de CDN), fonds de
-  carte OpenStreetMap.
-- L'application des commerciaux est une **PWA** installable (manifest + service worker) et fonctionne
-  **hors ligne**.
-- Mots de passe hachés avec `crypto.scrypt` (sel aléatoire, format `sel:hash`, comparaison avec
-  `timingSafeEqual`). Identifiants : `crypto.randomUUID()`.
-- Couleurs de la marque : orange `#CC6600`, vert `#2A7B22`. Prévoir un mode sombre automatique.
-- Code propre, commenté en français, noms de variables en français.
+## 1. Nom et objectif commercial de l'application
 
-STRUCTURE DES FICHIERS
+**Nom : BETHEL Terrain**, pour l'entreprise BETHEL PERFORMANCES (formation et conseil, Brazzaville et
+Pointe-Noire, Congo).
+
+**Objectif commercial :**
+- piloter les équipes commerciales qui prospectent sur le terrain ;
+- prouver et mesurer les visites : qui est allé chez quelle entreprise, quand, combien de temps ;
+- ne perdre aucune information de prospection (personnes rencontrées, besoins, relances) ;
+- cartographier le portefeuille de prospects et de clients ;
+- suivre le pipeline commercial jusqu'à la signature.
+
+**Principe clé :** en arrivant chez une entreprise, le commercial appuie sur un seul bouton.
+L'application relève sa position GPS, reconnaît ou propose l'entreprise, et **remplit automatiquement
+la fiche de prospection** (entreprise, adresse, coordonnées, date et heure d'arrivée). Le commercial
+n'ajoute que les personnes rencontrées (« j'ai rencontré X, Y, Z »), le résultat et le compte rendu.
+
+## 2. Utilisateurs concernés
+
+| Rôle | Qui | Ce qu'il fait |
+|---|---|---|
+| `commercial` | Commerciaux terrain et téléprospecteurs | Visites géolocalisées, fiches de prospection, CRM, téléprospection, relances. Ne voit que ses propres activités. |
+| `manager` (administrateur) | Responsable intelligence et développement commercial | Tableau de bord, carte, suivi en direct, toutes les données, gestion des comptes, exports. |
+
+Les clients et prospects **n'ont pas accès** à l'application : ce sont des données du CRM.
+
+## 3. Fonctionnalités principales
+
+**Visite terrain géolocalisée**
+- Bouton « Je suis chez un client » : `navigator.geolocation.watchPosition` en haute précision ; garder
+  la meilleure mesure ; arrêter dès que la précision est ≤ 25 m ou après 12 s ; afficher « ± N m ».
+- Proposer, dans l'ordre : les entreprises du CRM à moins de 400 m (avec la distance), les commerces
+  et bureaux détectés autour via OpenStreetMap, puis « Nouvelle entreprise ».
+- Créer une visite `en_cours` avec position, précision, adresse et heure d'arrivée, puis ouvrir la
+  fiche pré-remplie. « Clôturer la visite » enregistre l'heure de fin (durée calculée).
+- Message clair si le GPS est refusé, avec possibilité de continuer sans GPS.
+
+**Automatismes à l'enregistrement d'une activité** (dans une transaction)
+1. L'identifiant est généré par le téléphone (UUID) : l'enregistrement est un « upsert » idempotent
+   (renvoyer deux fois la même activité ne crée pas de doublon).
+2. Si `nouvelle_entreprise` est fournie, créer l'entreprise avec les coordonnées de la visite.
+3. Un commercial n'a qu'une visite `en_cours` : en démarrer une clôture les autres.
+4. La première visite **géolocalise l'entreprise** (lat, lng, adresse si vides).
+5. Les personnes rencontrées sont **ajoutées aux contacts** de l'entreprise (sans doublon de nom ;
+   compléter fonction, téléphone, e-mail manquants).
+6. Le résultat fait **avancer le pipeline**, jamais reculer : intéressé → qualifié,
+   devis → proposition, signé → client (une entreprise « perdue » peut repartir).
+
+**CRM**
+- Entreprises : recherche, filtres par statut, fiche (contacts, historique, statut, potentiel en FCFA,
+  commercial responsable), appel direct (`tel:`), itinéraire (lien Google Maps).
+- Contacts par entreprise.
+- Téléprospection : activités appel, e-mail, RDV, note (même fiche, sans GPS).
+- Relances : date de relance et prochaine action ; listes en retard / aujourd'hui / à venir ;
+  « Marquer faite ».
+
+**Pilotage (responsable)**
+- Suivi en direct : qui est en visite, chez qui, depuis combien de minutes ; dernière position connue.
+- Carte : tous les passages, trajet de chaque commercial jour par jour, entreprises colorées par statut.
+- Indicateurs, performance par commercial, pipeline, résultats, visites par ville.
+- Gestion de l'équipe et exports.
+
+**Hors ligne**
+- Lectures mises en cache (`localStorage`) et servies sans réseau.
+- Écritures placées dans une **file d'attente** locale, envoyées dans l'ordre au retour du réseau
+  (événement `online` + toutes les 30 s). Une visite créée hors ligne s'ouvre et se modifie normalement.
+- Bandeau « Hors ligne – N élément(s) en attente » puis « Synchronisé ».
+
+## 4. Plateforme
+
+- **Application web unique**, deux interfaces :
+  - `/app/` : **mobile** (téléphone Android/iPhone), en **PWA installable** (manifest + service worker,
+    « Ajouter à l'écran d'accueil »), sans passer par les stores ;
+  - `/dashboard/` : **ordinateur** (utilisable aussi sur tablette).
+- Mise en ligne gratuite : **Render** (application, HTTPS automatique) + **Turso** (base de données).
+- Lancement local sous Windows par double-clic sur `Lancer.bat`.
+
+## 5. Stack souhaitée
+
+- Serveur : **Node.js 22+**, module natif `node:http` (pas d'Express), CommonJS.
+  Une seule dépendance npm : `@libsql/client`.
+- Front-end : **HTML + CSS + JavaScript sans framework** et sans étape de compilation ; navigation
+  par hash (`#/...`).
+- Cartes : **Leaflet 1.9.4** copié localement dans `public/vendor/leaflet/` (pas de CDN), fonds
+  OpenStreetMap.
+- Géographie : **Nominatim** (adresse à partir des coordonnées) et **Overpass API** (lieux nommés à
+  moins de 150 m), appelés côté serveur avec un `User-Agent` explicite, des délais de 6 à 9 s et un
+  cache en mémoire. Si OSM ne répond pas, renvoyer quand même le résultat du CRM (`disponible: false`).
+
+Structure des fichiers :
 ```
 bethel-terrain/
-  package.json          scripts : "start": "node server.js", "demo": "node demo.js"
-  db.js                 connexion libSQL, schéma, outils (hachage, distance GPS)
-  server.js             API JSON + service des fichiers statiques
-  demo.js               données fictives de démonstration
-  Lancer.bat            lanceur Windows en double-clic
-  README.md             guide en français
+  package.json          "start": "node server.js", "demo": "node demo.js"
+  db.js                 connexion libSQL, schéma, hachage des mots de passe, distance GPS
+  server.js             API JSON + fichiers statiques
+  demo.js               données de démonstration
+  Lancer.bat            lanceur Windows
+  README.md
   public/
-    index.html          page de connexion
-    commun/api.js       client API partagé (+ file d'attente hors ligne)
+    index.html          connexion
+    commun/api.js       client API partagé + file d'attente hors ligne
     commun/style.css    styles partagés
     logo.png, icones/   icônes 192, 512, apple-touch-icon, favicon
-    app/                application mobile : index.html, app.css, app.js, manifest.webmanifest, sw.js
-    dashboard/          tableau de bord : index.html, dashboard.css, dashboard.js
-    vendor/leaflet/     leaflet.js, leaflet.css, images/
-render.yaml             (à la racine du dépôt) déploiement Render
+    app/                index.html, app.css, app.js, manifest.webmanifest, sw.js
+    dashboard/          index.html, dashboard.css, dashboard.js
+    vendor/leaflet/
+render.yaml             (racine du dépôt)
 ```
 
-SCHÉMA DE LA BASE (créé automatiquement au démarrage, `CREATE TABLE IF NOT EXISTS`)
+## 6. Base de données
+
+**SQLite via libSQL** :
+- en ligne : **Turso** si `TURSO_DATABASE_URL` est définie (avec `TURSO_AUTH_TOKEN`) ;
+- en local : fichier `donnees/terrain.db` (`url: 'file:...'`).
+
+Le module `db.js` expose des fonctions asynchrones : `db.get(sql, ...args)`, `db.all(...)`,
+`db.run(...)`, `db.lot([[sql, ...args], ...])` (lot d'écritures) et
+`db.transaction(async (q) => ...)`. Convertir `undefined` en `null`. Requêtes toujours paramétrées.
+
+Schéma (créé au démarrage avec `CREATE TABLE IF NOT EXISTS`, dates en ISO 8601) :
 - `utilisateurs` : id, nom, email (unique, insensible à la casse), telephone, role
   (`commercial` | `manager`), zone, mot_de_passe, actif (0/1), cree_le.
-- `sessions` : jeton, utilisateur_id, expire_le (60 jours).
+- `sessions` : jeton, utilisateur_id, expire_le.
 - `entreprises` : id, nom, secteur, adresse, ville, lat, lng, telephone, email, statut
-  (`prospect` | `qualifie` | `proposition` | `client` | `perdu`), potentiel (FCFA), source,
-  responsable_id, notes, cree_par, cree_le, maj_le.
+  (`prospect` | `qualifie` | `proposition` | `client` | `perdu`), potentiel, source, responsable_id,
+  notes, cree_par, cree_le, maj_le.
 - `contacts` : id, entreprise_id, nom, fonction, telephone, email, notes, cree_le.
 - `activites` : id, type (`visite` | `appel` | `email` | `rdv` | `note`), utilisateur_id,
   entreprise_id, debut, fin, lat, lng, precision_m, adresse, personnes (JSON : liste de
   {nom, fonction, telephone, email}), objet, resultat (`interesse` | `a_relancer` | `pas_interesse` |
-  `devis` | `signe` | `injoignable`), prochaine_action, date_relance (AAAA-MM-JJ), relance_faite (0/1),
+  `devis` | `signe` | `injoignable`), prochaine_action, date_relance (AAAA-MM-JJ), relance_faite,
   notes, statut (`en_cours` | `terminee`), cree_le, maj_le.
-- Index sur activites(debut), activites(utilisateur_id, debut), activites(entreprise_id), entreprises(nom).
-- Dates stockées en ISO 8601.
+- Index : activites(debut), activites(utilisateur_id, debut), activites(entreprise_id), entreprises(nom).
+- Supprimer une entreprise : détacher ses activités et supprimer ses contacts explicitement.
 
-AUTHENTIFICATION ET SÉCURITÉ
-- Connexion par email + mot de passe → jeton aléatoire (32 octets hex) envoyé ensuite dans
+## 7. Langues
+
+- **Français uniquement** : interface, messages d'erreur, noms de variables et commentaires du code,
+  README.
+- Formats locaux : dates `fr-FR`, fuseau `Africa/Brazzaville`, montants en **FCFA** avec séparateur
+  de milliers, téléphones au format `+242 …`.
+
+## 8. Identité visuelle
+
+- Couleurs : **orange `#CC6600`** (couleur principale, boutons d'action) et **vert `#2A7B22`**
+  (succès, « en visite »). Rouge pour les retards, gris pour les éléments inactifs.
+- Logo BETHEL PERFORMANCES (`public/logo.png`) sur la connexion et en en-tête ; icônes PWA générées
+  à partir du logo.
+- Statuts colorés de façon constante partout : prospect, qualifié, proposition, client, perdu.
+- Mode sombre automatique (`prefers-color-scheme`), couleurs définies en variables CSS.
+- Mobile : gros boutons utilisables d'une main, barre de navigation en bas, gros bouton central
+  orange « Je suis chez un client ».
+- Ton : simple, direct, professionnel et chaleureux (« Bonjour Jordy », « Visite enregistrée »).
+  Pas de jargon technique ; messages d'erreur qui disent quoi faire.
+
+## 9. Authentification
+
+- **Comptes avec rôles** (`commercial`, `manager`), email + mot de passe. **Pas de connexion sociale
+  ni d'inscription libre** : seul le responsable crée les comptes.
+- Mots de passe hachés avec `crypto.scrypt` (sel aléatoire, format `sel:hash`, comparaison
+  `timingSafeEqual`) ; 8 caractères minimum.
+- Jeton de session aléatoire (32 octets hex), valable 60 jours, envoyé dans
   `Authorization: Bearer <jeton>`.
-- Au tout premier démarrage (base vide), créer un compte responsable avec `ADMIN_EMAIL` / `ADMIN_MDP`
-  (par défaut `admin@bethel.local` / `changez-moi`) et l'afficher dans la console.
-- Il n'y a **pas d'inscription libre** : seul le responsable crée les comptes des commerciaux.
-- Limiter les tentatives de connexion : 10 échecs par IP → blocage 15 minutes.
-- Un commercial ne voit et ne modifie que ses propres activités ; le responsable voit tout.
-  Routes du tableau de bord, de l'équipe et des exports réservées au rôle `manager` (403 sinon).
-- Valider et tronquer toutes les entrées ; requêtes SQL toujours paramétrées ; corps JSON limité à 2 Mo ;
-  protection contre la traversée de répertoires pour les fichiers statiques.
-- Après connexion : un manager est redirigé vers `/dashboard/`, un commercial vers `/app/`.
+- 10 échecs de connexion par IP → blocage 15 minutes.
+- Premier démarrage (base vide) : créer le compte responsable `ADMIN_EMAIL` / `ADMIN_MDP`
+  (défaut `admin@bethel.local` / `changez-moi`).
+- Après connexion : manager → `/dashboard/`, commercial → `/app/`.
+- Désactiver un compte ou changer son mot de passe supprime ses sessions. On ne peut pas se
+  désactiver soi-même.
+- Contrôle côté serveur : un commercial ne lit et ne modifie que ses activités ; tableau de bord,
+  équipe et exports réservés au manager (403 sinon).
 
-API (JSON, préfixe `/api`)
-- `POST /connexion`, `POST /deconnexion`, `GET /moi`, `PUT /moi/mot-de-passe`.
-- `GET /entreprises?q=&statut=` (avec nom du responsable, date de dernière activité, nombre
-  d'activités), `GET /entreprises/:id` (avec contacts et historique d'activités), `POST /entreprises`,
-  `PUT /entreprises/:id`, `DELETE /entreprises/:id` (manager ; détacher les activités et supprimer
-  les contacts explicitement).
-- `POST /contacts`, `PUT /contacts/:id`, `DELETE /contacts/:id`.
-- `GET /autour?lat=&lng=` : renvoie
-  (a) les entreprises du CRM à moins de 400 m triées par distance (calcul haversine) ;
-  (b) l'adresse via Nominatim (reverse geocoding) ;
-  (c) les commerces et bureaux nommés à moins de 150 m via l'API Overpass d'OpenStreetMap, sans ceux
-  déjà dans le CRM.
-  Mettre un `User-Agent` explicite, des délais d'attente de 6 à 9 s et un cache en mémoire. Si OSM ne
-  répond pas, renvoyer quand même le résultat du CRM avec `disponible: false`.
-- `GET /activites?debut=&fin=&utilisateur_id=&type=`, `GET /activites/en-cours` (visite en cours du
-  commercial connecté), `GET /activites/:id`, `POST /activites`, `PUT /activites/:id`,
-  `DELETE /activites/:id`.
-- `GET /relances` : activités avec date de relance non faites, triées par date.
-- `GET /tableau-de-bord?debut=&fin=&utilisateur_id=` (manager) :
-  - KPI : visites, appels + e-mails, RDV, nouvelles entreprises, devis, signatures, relances en
-    retard, nombre de commerciaux sur le terrain (visite en cours depuis moins de 12 h), durée moyenne
-    des visites (entre 1 et 480 min) ;
-  - par commercial : stats de la période, visite en cours, dernière position connue, dernière activité ;
-  - pipeline (nombre et potentiel par statut), répartition des résultats, visites par ville.
-- `GET/POST/PUT /utilisateurs` (manager) : créer un commercial (mot de passe de 8 caractères minimum),
-  modifier, réinitialiser le mot de passe, désactiver. On ne peut pas se désactiver soi-même.
-  Désactiver ou changer le mot de passe supprime les sessions de l'utilisateur.
-- `GET /export/activites.csv` et `GET /export/entreprises.csv` (manager) : séparateur `;`,
-  encodage UTF-8 avec BOM (lisible par Excel et Power BI), en-têtes en français, latitude et longitude
-  incluses.
+## 10. Écrans prioritaires
 
-RÈGLES MÉTIER DE L'ENREGISTREMENT D'UNE ACTIVITÉ (dans une transaction)
-1. L'identifiant est fourni par le téléphone (UUID) → l'enregistrement est un « upsert » idempotent :
-   renvoyer deux fois la même activité ne crée pas de doublon (indispensable pour le hors-ligne).
-2. Si le corps contient `nouvelle_entreprise`, créer l'entreprise (avec l'id fourni) avant l'activité,
-   en reprenant les coordonnées et l'adresse de la visite.
-3. Un commercial n'a qu'une seule visite `en_cours` : démarrer une visite clôture les autres.
-4. Clôturer une visite sans heure de fin → fin = maintenant (la durée est calculée).
-5. La première visite **géolocalise l'entreprise** : remplir lat, lng et adresse si elles sont vides.
-6. Les personnes rencontrées sont **ajoutées aux contacts** de l'entreprise (sans doublon sur le nom ;
-   compléter fonction, téléphone et e-mail s'ils manquaient).
-7. Le résultat fait **avancer le pipeline**, jamais reculer : intéressé → qualifié,
-   devis → proposition, signé → client (une entreprise « perdue » peut être relancée).
+**Application des commerciaux (`/app/`)**
+1. **Connexion** (commune aux deux interfaces).
+2. **Accueil** : bonjour + date, compteurs du jour, visite en cours (« Reprendre »), relances du
+   jour et en retard, dernières activités, raccourcis Appel / E-mail / RDV / Note.
+3. **Je suis chez un client** (`#/visite`) : position et précision, mini-carte, choix de l'entreprise.
+4. **Fiche de prospection** (`#/activite/:id`) : en-tête pré-rempli et chronomètre, personnes
+   rencontrées (lignes ajoutables, suggestions depuis les contacts), objet, résultat en boutons,
+   compte rendu, prochaine action, date de relance (raccourcis +2 j, +1 sem.), « Enregistrer »,
+   « Clôturer la visite ».
+5. **Entreprises** : liste filtrable, fiche détaillée, formulaire de création et de modification.
+6. **Relances**.
+7. **Profil** : changer le mot de passe, état de la synchronisation, information sur le GPS,
+   déconnexion.
 
-APPLICATION DES COMMERCIAUX (`/app/`, pensée pour un téléphone, gros boutons, une main)
-- Barre de navigation en bas : Accueil, Entreprises, gros bouton central orange « Je suis chez un
-  client », Relances, Profil.
-- **Accueil** : bonjour + date, compteurs du jour (visites, appels, relances), carte de la visite en
-  cours (bouton « Reprendre »), relances du jour et en retard, dernières activités, boutons de
-  téléprospection (Appel, E-mail, RDV, Note).
-- **Je suis chez un client** (`#/visite`) :
-  - `navigator.geolocation.watchPosition` avec haute précision ; garder la meilleure précision ;
-    s'arrêter dès que la précision est ≤ 25 m ou après 12 s ; afficher la précision (ex. « ± 12 m ») ;
-  - mini-carte Leaflet de la position ;
-  - appeler `/api/autour` et proposer, dans l'ordre : les entreprises du CRM proches (avec la
-    distance), les lieux détectés par OpenStreetMap, puis « Nouvelle entreprise » (nom, secteur,
-    téléphone) ;
-  - au choix → créer l'activité `visite` `en_cours` avec position, précision, adresse et heure
-    d'arrivée, puis ouvrir la fiche.
-  - Messages clairs si le GPS est refusé ou indisponible, avec possibilité de continuer sans GPS.
-- **Fiche de prospection** (`#/activite/:id`) : en-tête pré-rempli (entreprise, adresse, heure
-  d'arrivée, chronomètre), personnes rencontrées (lignes ajoutables : nom, fonction, téléphone ;
-  suggestions depuis les contacts existants), objet, résultat en boutons (Intéressé, À relancer, Devis
-  demandé, Signé, Pas intéressé, Injoignable), compte rendu, prochaine action, date de relance
-  (raccourcis +2 j, +1 sem.), bouton « Enregistrer » et gros bouton « Clôturer la visite ».
-  Même écran pour appel, e-mail, RDV et note (`#/activite/nouvelle?type=appel`), sans GPS.
-- **Entreprises** : recherche, filtres par statut (pastilles colorées), liste avec ville et dernière
-  activité ; fiche détaillée avec statut modifiable, boutons Appeler (`tel:`), Itinéraire (lien Google
-  Maps vers lat/lng), Nouvelle activité, contacts, historique ; formulaire de création et de modification.
-- **Relances** : en retard (en rouge), aujourd'hui, à venir ; bouton « Marquer faite ».
-- **Profil** : nom, rôle, changer le mot de passe, état de synchronisation, déconnexion.
-- **Hors ligne** (dans `commun/api.js`) :
-  - les lectures sont mises en cache dans `localStorage` et servies si le réseau manque ;
-  - les écritures vont dans une **file d'attente** (`localStorage`), envoyées dans l'ordre au retour
-    du réseau (événement `online` + toutes les 30 s) ;
-  - les ids étant générés par le téléphone, une visite créée hors ligne s'ouvre et se modifie
-    normalement ;
-  - un bandeau indique « Hors ligne – N élément(s) en attente » puis « Synchronisé ».
-- **Service worker** : mettre en cache l'interface (stratégie « réseau d'abord, cache sinon »), ne
-  jamais mettre en cache `/api/`.
-- La position n'est relevée **qu'au démarrage d'une visite**, jamais en continu (le dire dans le profil).
+**Tableau de bord (`/dashboard/`)** — menu latéral, filtres de période (aujourd'hui, hier, 7 jours,
+30 jours, ce mois, dates libres) et de commercial, actualisation toutes les 30 s.
+1. **Aperçu** : KPI (visites, durée moyenne, appels + e-mails, RDV, nouvelles entreprises, devis,
+   signatures, relances en retard, commerciaux sur le terrain) ; carte des commerciaux (vert pulsé =
+   en visite, gris = dernière position) ; liste « En direct » ; tableau de performance par commercial ;
+   barres du pipeline (montants FCFA), des résultats et des visites par ville.
+2. **Carte** : passages de la période, trajets par commercial et par jour (polylignes numérotées, une
+   couleur par commercial, légende), calque des entreprises par statut, liste cliquable.
+3. **Activités** : tableau filtrable, détail dans un panneau (personnes, compte rendu, mini-carte).
+4. **Entreprises** : tableau, fiche, changement de statut et de responsable.
+5. **Équipe** : comptes, « Ajouter un commercial », réinitialiser le mot de passe, activer/désactiver.
 
-TABLEAU DE BORD DU RESPONSABLE (`/dashboard/`, ordinateur)
-- Menu latéral : Aperçu, Carte, Activités, Entreprises, Équipe ; en haut, filtres de période
-  (Aujourd'hui, Hier, 7 jours, 30 jours, Ce mois, dates libres) et de commercial ; boutons d'export CSV.
-  Actualisation automatique toutes les 30 s.
-- **Aperçu** : cartes KPI ; carte Leaflet avec la position des commerciaux (marqueur vert pulsé = en
-  visite, gris = dernière position) ; liste « En direct » (qui est chez qui, depuis combien de
-  minutes) ; tableau de performance par commercial ; barres du pipeline (avec montants en FCFA), des
-  résultats et des visites par ville.
-- **Carte** : tous les passages de la période ; le **trajet de chaque commercial, jour par jour**
-  (polylignes numérotées, une couleur par commercial, légende) ; calque optionnel de toutes les
-  entreprises du CRM colorées par statut ; liste des passages cliquable qui centre la carte.
-- **Activités** : tableau filtrable (type, commercial, résultat), détail dans un panneau (personnes
-  rencontrées, compte rendu, mini-carte).
-- **Entreprises** : tableau avec recherche et filtre de statut, fiche détaillée, changement de statut
-  et de commercial responsable.
-- **Équipe** : liste des comptes ; formulaire « Ajouter un commercial » (nom, e-mail, téléphone,
-  zone, mot de passe provisoire, rôle) ; réinitialiser le mot de passe ; activer ou désactiver.
-- Important : sérialiser les rendus (une chaîne de promesses) pour éviter qu'une actualisation détruise
-  une carte en cours de dessin ; utiliser `fitBounds(..., { animate: false })` ; appeler
-  `invalidateSize()` après l'affichage d'une carte.
+Points techniques des cartes : sérialiser les rendus (chaîne de promesses) pour qu'une actualisation
+ne détruise pas une carte en cours de dessin ; `fitBounds(..., { animate: false })` ;
+`invalidateSize()` après affichage.
 
-DONNÉES DE DÉMONSTRATION (`npm run demo`, efface la base)
-- Responsable `manager@demo.cg` ; commerciaux `christelle@demo.cg`, `jordy@demo.cg`,
-  `patricia@demo.cg` (Brazzaville), `herve@demo.cg` (Pointe-Noire) ; mot de passe `demo1234`.
-- 24 entreprises **fictives** réparties dans des quartiers réels (Brazzaville : Centre-ville,
-  Poto-Poto, Bacongo, Moungali, Ouenzé, Talangaï, Plateau des 15 ans, Mpila ; Pointe-Noire :
-  Centre-ville, Loandjili, Tié-Tié, Mpita) avec des coordonnées GPS plausibles, 1 à 3 contacts chacune.
-- 14 jours de visites (2 à 5 par jour, pas le dimanche, à quelques mètres de l'entreprise) et de
-  téléprospection l'après-midi ; aujourd'hui, 3 commerciaux sont en visite en ce moment.
-- Toutes les écritures envoyées en un seul `db.lot(...)` (rapide même avec Turso en ligne).
+API JSON (préfixe `/api`) :
+`POST /connexion`, `POST /deconnexion`, `GET /moi`, `PUT /moi/mot-de-passe` ;
+`GET|POST /entreprises`, `GET|PUT|DELETE /entreprises/:id` ; `POST /contacts`,
+`PUT|DELETE /contacts/:id` ; `GET /autour?lat=&lng=` ;
+`GET /activites?debut=&fin=&utilisateur_id=&type=`, `GET /activites/en-cours`,
+`GET|PUT|DELETE /activites/:id`, `POST /activites` ; `GET /relances` ;
+`GET /tableau-de-bord?debut=&fin=&utilisateur_id=` ; `GET|POST /utilisateurs`,
+`PUT /utilisateurs/:id` ; `GET /export/activites.csv`, `GET /export/entreprises.csv`.
 
-LANCEMENT ET DÉPLOIEMENT
-- `Lancer.bat` (Windows, fins de ligne CRLF) : vérifie que Node est installé (sinon message vers
-  nodejs.org), lance `npm install` la première fois, `npm run demo` si la base n'existe pas, ouvre
-  `http://localhost:3000` dans le navigateur après 4 s, puis `npm start`.
-- `render.yaml` à la racine : service web Node, plan `free`, `rootDir: bethel-terrain`,
-  `buildCommand: npm ci`, `startCommand: npm start`, `NODE_VERSION=22`, et les variables
-  `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `ADMIN_EMAIL`, `ADMIN_MDP` en `sync: false`
-  (jamais de secret dans le code).
-- `.gitignore` : `node_modules/`, `donnees/`, `*.db`.
-- `README.md` en français, pour une personne non technique : fonctionnalités, confidentialité (GPS
-  seulement au démarrage d'une visite), lancement local, mise en ligne gratuite avec Turso + Render
-  étape par étape, installation sur téléphone (« Ajouter à l'écran d'accueil »), sauvegarde.
-  Rappeler que le GPS des téléphones **exige HTTPS** (fourni par Render).
+## 11. Contraintes techniques et réglementaires
 
-PLAN DE TRAVAIL (fais-le dans cet ordre, sans t'arrêter entre les phases sauf erreur bloquante)
-1. `package.json`, `db.js` (schéma + outils), `server.js` (connexion, sessions, fichiers statiques).
-   Vérifier : `npm install` puis `npm start`, la page de connexion s'affiche.
-2. Toutes les routes de l'API avec les règles métier. Vérifier chaque route avec des appels `curl`
-   (connexion, création d'une visite avec nouvelle entreprise, renvoi du même id = pas de doublon,
-   clôture avec personnes et résultat « devis » → contact créé et entreprise en « proposition »,
-   commercial refusé sur le tableau de bord avec 403).
-3. `demo.js`, puis `commun/api.js`, `commun/style.css`, `index.html`.
-4. Application des commerciaux complète (tous les écrans, GPS, hors ligne, PWA).
-5. Tableau de bord complet (tous les écrans et cartes).
+- **HTTPS obligatoire** en production : les téléphones refusent le GPS sans HTTPS (Render le fournit).
+- **Vie privée des salariés** : la position est relevée **uniquement au démarrage d'une visite**,
+  jamais en continu ni en arrière-plan. L'expliquer dans le Profil et le README, et recommander
+  d'en informer l'équipe.
+- Réseau mobile instable au Congo : l'application doit fonctionner **hors ligne** et rester légère
+  (pas de framework lourd, pas de CDN).
+- Service worker « réseau d'abord, cache sinon » ; ne jamais mettre `/api/` en cache.
+- Sécurité : valider et tronquer toutes les entrées, requêtes paramétrées, corps JSON limité à 2 Mo,
+  protection contre la traversée de répertoires, aucun secret dans le code.
+- Services OpenStreetMap : respecter leurs conditions (User-Agent identifiable, cache, pas
+  d'appels en masse).
+- Hébergement gratuit : Render s'endort après 15 min d'inactivité ; les données sont dans Turso et
+  ne doivent jamais dépendre du disque du serveur.
+
+## 12. Ce que l'application doit produire
+
+- **Fiches de prospection** complètes et horodatées, avec coordonnées GPS et précision.
+- **Exports CSV** (pour Excel et **Power BI**) : séparateur `;`, UTF-8 avec BOM, en-têtes en français :
+  - activités de la période (date, durée, commercial, entreprise, ville, adresse, latitude,
+    longitude, précision, personnes rencontrées, objet, résultat, prochaine action, relance, notes) ;
+  - entreprises (statut, potentiel, coordonnées, responsable, contacts, nombre d'activités,
+    dernière activité).
+- **Notifications dans l'application** : relances en retard (rouge) et du jour sur l'accueil et
+  l'écran Relances, compteur dans la navigation, bandeau de synchronisation hors ligne.
+- **Carte** des visites et du portefeuille.
+- **Données de démonstration** (`npm run demo`, efface la base) : responsable `manager@demo.cg` ;
+  commerciaux `christelle@demo.cg`, `jordy@demo.cg`, `patricia@demo.cg` (Brazzaville),
+  `herve@demo.cg` (Pointe-Noire) ; mot de passe `demo1234` ; 24 entreprises **fictives** dans des
+  quartiers réels (Brazzaville : Centre-ville, Poto-Poto, Bacongo, Moungali, Ouenzé, Talangaï,
+  Plateau des 15 ans, Mpila ; Pointe-Noire : Centre-ville, Loandjili, Tié-Tié, Mpita) ; 14 jours de
+  visites et de téléprospection ; 3 commerciaux en visite en ce moment ; écritures envoyées en un
+  seul `db.lot(...)`.
+- **Fichiers de déploiement** :
+  - `Lancer.bat` (CRLF) : vérifie Node (sinon message vers nodejs.org), `npm install` la première
+    fois, `npm run demo` si la base n'existe pas, ouvre `http://localhost:3000` après 4 s, puis
+    `npm start` ;
+  - `render.yaml` : service web Node, plan `free`, `rootDir: bethel-terrain`,
+    `buildCommand: npm ci`, `startCommand: npm start`, `NODE_VERSION=22`, variables
+    `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `ADMIN_EMAIL`, `ADMIN_MDP` en `sync: false` ;
+  - `.gitignore` : `node_modules/`, `donnees/`, `*.db` ;
+  - `README.md` en français pour une personne non technique (fonctionnalités, confidentialité,
+    lancement local, mise en ligne Turso + Render pas à pas, installation sur téléphone, sauvegarde).
+- Pas de factures ni de PDF dans cette version.
+
+## 13. Plan de travail
+
+1. `package.json`, `db.js`, `server.js` (connexion, sessions, fichiers statiques).
+   Vérifier : `npm install`, `npm start`, la page de connexion s'affiche.
+2. Toutes les routes de l'API et les règles métier. Vérifier avec `curl` : connexion ; visite avec
+   nouvelle entreprise ; renvoi du même id = pas de doublon ; clôture avec personnes et résultat
+   « devis » → contact créé et entreprise en « proposition » ; commercial refusé (403) sur le tableau
+   de bord.
+3. `demo.js`, `commun/api.js`, `commun/style.css`, `index.html`.
+4. Application des commerciaux complète (écrans, GPS, hors ligne, PWA).
+5. Tableau de bord complet (écrans et cartes).
 6. `Lancer.bat`, `render.yaml`, `.gitignore`, `README.md`.
-7. Test final : `npm run demo`, `npm start`, parcourir chaque écran avec les comptes de démo,
-   simuler une visite hors ligne puis le retour du réseau, corriger toute erreur de la console.
-   Termine par un récapitulatif de ce qui a été créé et des commandes pour lancer l'application.
+7. Test final : `npm run demo`, `npm start`, parcourir chaque écran avec les comptes de démo, simuler
+   une visite hors ligne puis le retour du réseau, corriger toute erreur de la console. Terminer par
+   un récapitulatif de ce qui a été créé et des commandes pour lancer l'application.
